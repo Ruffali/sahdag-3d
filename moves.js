@@ -2,7 +2,7 @@
 const {MV,MX,CAT,PZ,SNK}=(()=>{
 // ==== FƏND KİTABI: hər hərəkət bir sətirdir, mühərrik cədvəldən oxuyur ====
 const MV=[],MX={},mv_=(c,id,n,d,l,o={})=>{const m={c,id,n,d,l,...o};MV.push(m);MX[id]=m};
-const CAT=[['turn','Dönüşlər','Dönəndə açıq texnikalardan birini özü seçir'],['stop','Əyləclər','Yerdə Shift: açıq üsullardan biri ilə dayanır'],['bal','Balans','Yerdə Q: açıq hərəkətlərdən birini edir. ↓ + Q: arxası üstə sürüş, yenə Q: düz dönüş'],['jump','Tullanışlar','Uçanda açıq fəndlərdən birini özü edir. F: başqa fənd və ya yerdən sıçrayış'],['spin','Fırlanmalar','Uçanda açıq fəndlərdən birini özü edir. F: başqa fənd və ya yerdən sıçrayış'],['flip','Saltolar','Uçanda açıq fəndlərdən birini özü edir. F: başqa fənd və ya yerdən sıçrayış'],['grab','Tutuşlar','Uçuşda tutuşu özü əlavə edir. Havada Shift: öz istədiyiniz vaxt tutur'],['rail','Boru və qutu','Parkda boruya düz sürün, açıq olanlardan birini edir'],['rec','Balansın bərpası','Özü işləyir: yıxılmağa yaxın olanda xilas edir'],['snow','Qar və relyef','Yerə aparır, orada özünüz sürürsünüz'],['disc','İdman növləri','Yarışa və ya sahəyə aparır']];
+const CAT=[['turn','Dönüşlər','Döngədə aktiv texnikalardan biri seçilir'],['stop','Əyləclər','Yerdə Shift: aktiv üsullardan biri ilə əyləc'],['bal','Balans','Yerdə Q: aktiv hərəkətlərdən biri. ↓ + Q: arxa ilə sürüş, təkrar Q: üzü irəli dönüş'],['jump','Tullanışlar','Aktiv fənd havada avtomatik icra olunur. F: başqa fənd və ya yerdən sıçrayış'],['spin','Fırlanmalar','Aktiv fənd havada avtomatik icra olunur. F: başqa fənd və ya yerdən sıçrayış'],['flip','Saltolar','Aktiv fənd havada avtomatik icra olunur. F: başqa fənd və ya yerdən sıçrayış'],['grab','Tutuşlar','Tutuş uçuşda avtomatik əlavə olunur. Havada Shift: istədiyiniz anda tutuş'],['rail','Boru və qutu','Boruya düz girin, aktiv hərəkətlərdən biri icra olunur'],['rec','Balansın bərpası','Yıxılma təhlükəsi yarananda avtomatik işə düşür'],['snow','Qar və relyef','Seçilən qar növünün olduğu yerə aparır'],['disc','İdman növləri','Yarışa və ya müvafiq sahəyə aparır']];
 // g kənar tutuşu, t dönmə, sk sürüşdürmə, R radius, lm ən çox əyilmə, hop sıçrayış, rt ayaq yığma, xo açılma, lift qalxan xizək
 const T_=(id,n,d,l,o)=>mv_('turn',id,n,d,l,{g:1,t:1,sk:0,v:12,per:1.1,...o});
 T_('parallel','Parallel Turn','Xizəklər paralel qalır, orta sürətdə sakit dönüş.',3,{g:.9,lm:.85,v:11,per:1.2});
@@ -39,9 +39,9 @@ S_('jturn','J-Turn','Yamacın yuxarısına dönərək dayanır.',4,{b:0,y:0,J:1,
 const B_=(id,n,d,l,o)=>mv_('bal',id,n,d,l,{v:9,...o});
 B_('g180','Yerdə 180°','Qarın üstündə yarım dövrə: irəlidən arxaya və ya arxadan irəliyə.',5,{spin:1});
 B_('g360','Yerdə 360°','Qarın üstündə tam dövrə.',7,{spin:2});
-B_('f2b','İrəlidən arxaya keçid','Sürəti itirmədən arxası üstə sürüşə keçir.',5,{spin:1,only:0});
-B_('b2f','Arxadan irəliyə keçid','Arxası üstə sürüşdən düz sürüşə qayıdır.',5,{spin:1,only:1});
-B_('swfast','Sürətli arxaya sürüş','Arxası üstə sürətlə gedir və dönür.',8,{sw:1,v:14,wv:1});
+B_('f2b','İrəlidən arxaya keçid','Sürəti itirmədən arxa ilə sürüşə keçir.',5,{spin:1,only:0});
+B_('b2f','Arxadan irəliyə keçid','Arxa ilə sürüşdən düz sürüşə qayıdır.',5,{spin:1,only:1});
+B_('swfast','Sürətli arxaya sürüş','Arxa ilə sürətlə gedir və dönür.',8,{sw:1,v:14,wv:1});
 B_('oneR','Sağ ayaq üstündə','Yalnız sağ xizək qardadır.',6,{lift:-1,hold:1});
 B_('oneL','Sol ayaq üstündə','Yalnız sol xizək qardadır.',6,{lift:1,hold:1});
 B_('oneT','Hər ayaqla ayrıca dönüş','Sola sol, sağa sağ ayaqla dönür.',8,{lift:2,hold:1,wv:1});
@@ -75,7 +75,7 @@ J_('heli','Helicopter','Havada dik bədənlə tam dövrə.',6,{S:2,pz:'heli'});J
 J_('zud','Zudnik','Ayaqlar irəli uzanır, bədən önə əyilir.',6,{pz:'zud'});J_('mule','Mule Kick','Xizəklərin arxası yana qalxır.',6,{pz:'mule'});
 J_('cross','Crossed Skis','Havada xizəklər çarpazlaşır.',6,{pz:'cross'});J_('swair','Switch Air','Arxaya sürərək tullanır.',7,{sw:1});
 J_('drop','Cliff Drop','Qayadan aşağı tullanır.',7,{at:'cliff'});J_('gap','Gap Jump','Boşluğun üstündən tullanır.',5,{at:'gap'});
-[180,360,540,720,900,1080,1260,1440,1620,1800,1980,2160].forEach((a,i)=>mv_('spin','s'+a,a+'°',['Yarım dövrə','Bir dövrə','Bir yarım dövrə','İki dövrə','İki yarım dövrə','Üç dövrə','Üç yarım dövrə','Dörd dövrə','Dörd yarım dövrə','Beş dövrə','Beş yarım dövrə','Altı dövrə'][i]+(i&1?', düz enir.':', arxası üstə enir.'),[5,5,7,8,8,8,9,9,9,9,9,9][i],{F:0,S:i+1}));
+[180,360,540,720,900,1080,1260,1440,1620,1800,1980,2160].forEach((a,i)=>mv_('spin','s'+a,a+'°',['Yarım dövrə','Bir dövrə','Bir yarım dövrə','İki dövrə','İki yarım dövrə','Üç dövrə','Üç yarım dövrə','Dörd dövrə','Dörd yarım dövrə','Beş dövrə','Beş yarım dövrə','Altı dövrə'][i]+(i&1?', düz enir.':', arxa ilə enir.'),[5,5,7,8,8,8,9,9,9,9,9,9][i],{F:0,S:i+1}));
 // F salto sayı (+ arxaya), S yarım dövrələr, ax salto oxunun əyilməsi (dərəcə), pz bədən
 const F_=(id,n,d,l,F,S,o={})=>mv_('flip',id,n,d,l,{F,S,ax:0,pz:'tuck',...o});
 F_('back','Backflip','Arxaya salto.',8,1,0);F_('front','Frontflip','İrəli salto.',8,-1,0);F_('side','Sideflip','Yana salto.',8,1,0,{ax:90});
@@ -84,7 +84,7 @@ F_('layout','Layout','Bədəni düz saxlayaraq salto.',8,1,0,{pz:'lay'});F_('tuc
 F_('cork','Cork 720','Maili ox ətrafında fırlanma.',8,1,4,{ax:42});F_('cork2','Double Cork 1080','Oxdan kənara iki əyilmə.',9,2,6,{ax:42});F_('cork3','Triple Cork 1440','Oxdan kənara üç əyilmə.',9,3,8,{ax:42});F_('cork4','Quad Cork 1800','Oxdan kənara dörd əyilmə.',9,4,10,{ax:42});
 F_('rodeo','Rodeo 540','Arxaya salto ilə bir yarım dövrə.',8,1,3);F_('bio','Bio 540','Önə meyilli ox üzrə fırlanma.',8,-1,3,{ax:-40});F_('misty','Misty 540','İrəli salto ilə bir yarım dövrə.',8,-1,3);
 F_('flat','Flat Spin 360','Bədən yerə paralel fırlanır.',9,1,2,{ax:18,fl:1,pz:'lay'});F_('linc','Lincoln Loop','Yana salto, əks tərəfə.',9,-1,0,{ax:90,pz:'lay'});F_('undf','Underflip 540','Fırlanma ilə yana-arxaya salto.',9,1,3,{ax:68});
-F_('swcork','Switch Cork 720','Arxası üstə girişlə Cork.',9,1,4,{ax:42,sw:1});F_('swrodeo','Switch Rodeo 540','Arxası üstə girişlə Rodeo.',9,1,3,{sw:1});
+F_('swcork','Switch Cork 720','Arxa ilə girişlə Cork.',9,1,4,{ax:42,sw:1});F_('swrodeo','Switch Rodeo 540','Arxa ilə girişlə Rodeo.',9,1,3,{sw:1});
 // Tutuşlar: hansı əl (hl, hr) hansı xizəyin (k) harasından (a: − burun, + arxa) tutur
 const U=.2,KN=[0,U,0,.05,0,0],G_=(id,n,d,l,p)=>mv_('grab',id,n,d,l,{p:{pt:.72,h:-.02,fL:KN,fR:KN,...p}});
 G_('safety','Safety Grab','Eyni tərəfdəki xizəyi bağlayıcının yanından tutur.',5,{fR:[-.02,.3,-.02,.1,-.1,.35],hr:{k:'R',a:.02,o:.05},hl:{p:[-.55,.25,0]}});
@@ -102,7 +102,7 @@ G_('cuban','Cuban Grab','Əl ayaqların arasından qarşı xizəyi tutur.',8,{pt
 // Boru: on/off dörddəbir dövrələr
 const R_=(id,n,d,l,o)=>mv_('rail',id,n,d,l,{on:0,off:0,o:0,...o});
 R_('r50','50-50','Geniş platforma üstündə düz sürüş.',5,{});R_('rslide','Rail Slide','Metal boru üstündə yan sürüş.',6,{on:1,off:-1,o:1});R_('bslide','Box Slide','Qutu üstündə yan sürüş.',5,{on:1,off:-1,o:0});
-R_('swon','Switch On','Boruya arxası üstə çıxır.',7,{sw:1,o:0});R_('on270','270 On','270° fırlanıb boruya çıxır.',8,{on:3,off:1,o:2});R_('on450','450 On','450° fırlanıb boruya çıxır.',9,{on:5,off:-1,o:2});
+R_('swon','Switch On','Boruya arxa ilə çıxır.',7,{sw:1,o:0});R_('on270','270 On','270° fırlanıb boruya çıxır.',8,{on:3,off:1,o:2});R_('on450','450 On','450° fırlanıb boruya çıxır.',9,{on:5,off:-1,o:2});
 R_('off270','270 Out','Borudan 270° fırlanıb düşür.',8,{on:1,off:3,o:1});R_('off450','450 Out','Borudan 450° fırlanıb düşür.',9,{on:1,off:5,o:1});R_('pretz','Pretzel','Girişin əksinə fırlanıb çıxır.',9,{on:3,off:-3,o:2});R_('cont','Continuing Spin','Eyni tərəfə fırlanmağa davam edib çıxır.',8,{on:3,off:3,o:2});
 R_('rswap','Swap','Borunun üstündə tərəf dəyişir.',8,{on:1,mid:2,off:1,o:2});R_('npress','Nose Press','Ağırlıq burunda, arxa hissə qalxır.',7,{pr:-1});R_('tpress','Tail Press','Ağırlıq arxada, burun qalxır.',7,{pr:1});
 R_('nbut','Nose Butter','Yerdə xizəyin burnu üstündə fırlanır.',7,{gb:-1});R_('tbut','Tail Butter','Yerdə xizəyin arxası üstündə fırlanır.',7,{gb:1});R_('wall','Wall Ride','Maili divarın üstü ilə sürür.',7,{at:'wall'});R_('tap','Tap','Havada maneəyə xizəklə toxunur.',7,{at:'tap'});R_('trans','Transfer','Bir borudan o birinə tullanır.',8,{o:3,tr:1});
@@ -120,7 +120,7 @@ C_('dodge','Maneədən yayınmaq','Qarşıya nəsə çıxanda yol dəyişir.','M
 // Qar növləri: g tutuş, d müqavimət, r risk
 const SNK=[['groom','Hamar tras',1,0,0],['ice','Buz',.6,-.008,.55],['hard','Bərk qar',.9,-.004,.12],['slush','Sulu qar',.86,.05,.15],['crud','Dağınıq qar',.86,.025,.3],['crust','Qabıqlı qar',.8,.045,.45],['pow','Yumşaq dərin qar',.95,.012,.05],['deep','Çox dərin qar',.86,.035,.12]];
 const N_=(id,n,d,l,o)=>mv_('snow',id,n,d,l,o);
-N_('groom','Groomed Snow','Ratrakla hamarlanmış tras.',1,{sk:0});N_('pow','Powder','Trasdan kənar yumşaq qar.',5,{off:1});N_('deep','Deep Powder','Çox dərin qar.',6,{off:2});N_('ice','Ice','Buz: kənar az tutur, dayanma uzanır.',6,{sk:1});N_('hard','Hardpack','Bərkimiş qar.',4,{sk:2});N_('slush','Slush','Ərimiş ağır qar.',4,{sk:3});N_('crud','Crud','Dağılmış, qarışıq qar.',5,{sk:4});N_('crust','Crust','Üzəri qabıq bağlamış qar.',6,{sk:5});
+N_('groom','Groomed Snow','Hamarlanmış tras.',1,{sk:0});N_('pow','Powder','Trasdan kənar yumşaq qar.',5,{off:1});N_('deep','Deep Powder','Çox dərin qar.',6,{off:2});N_('ice','Ice','Buz: kənar az tutur, dayanma uzanır.',6,{sk:1});N_('hard','Hardpack','Bərkimiş qar.',4,{sk:2});N_('slush','Slush','Ərimiş ağır qar.',4,{sk:3});N_('crud','Crud','Dağılmış, qarışıq qar.',5,{sk:4});N_('crust','Crust','Üzəri qabıq bağlamış qar.',6,{sk:5});
 N_('mogs','Moguls','Qar təpəciklərinin arası.',6,{z:'mog',v:7});N_('forest','Trees','Şam ağaclarının arası.',6,{z:'trees',v:7});N_('steep','Steeps','Çox dik yamac.',6,{z:'cliff',u:80,v:6});N_('coul','Couloir','Dar dağ keçidi.',7,{z:'coul',v:6});N_('cliffs','Cliffs','Qayadan tullanış.',7,{z:'cliff',v:9});N_('roll','Rollers','Dalğavari səth.',4,{z:'cross',v:9});N_('bank','Banks','Maili divarlı döngələr.',5,{z:'cross',u:84,v:12});N_('pipe','Halfpipe','U formalı tras, divarlardan uçuş.',7,{z:'pipe',v:9});
 // ar hava müqaviməti, gt qapılar [ara, yan, say]
 const D_=(id,n,d,l,o)=>mv_('disc',id,n,d,l,o);
