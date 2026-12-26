@@ -1,0 +1,107 @@
+// Telefon: öz musiqiniz, oyunun radiosu (musiqi yerindəcə yaradılır), canlı radio səhifələri və Şahdağın havası
+(()=>{const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let A=null,C=null,MB=null,RV=null,NB=null,CP=null,vol=.6,cur=null,tm=0,el=null,srcN=null;const P={},LIST=[];
+// ---- səs yolu ----
+const ctx=()=>{if(C)return C.state=='suspended'&&C.resume(),C;SND.start();C=SND.ctx;if(!C)return null;MB=C.createGain();MB.gain.value=vol;CP=C.createDynamicsCompressor();CP.threshold.value=-16;CP.ratio.value=3;MB.connect(CP).connect(C.destination);P.an=C.createAnalyser();CP.connect(P.an);
+NB=C.createBuffer(1,C.sampleRate,C.sampleRate);{const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+const n=C.sampleRate*1.9|0,ir=C.createBuffer(2,n,C.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const t=i/n;l+=((Math.random()*2-1)-l)*(.75-.55*t);d[i]=l*Math.pow(1-t,2.8)}}RV=C.createConvolver();RV.buffer=ir;const g=C.createGain();g.gain.value=.5;RV.connect(g).connect(MB);return C};
+// danışıq olanda musiqi özü alçalır
+const duck=()=>{if(lv)lv.volume=vol*(C&&SND.sp>C.currentTime?.38:1);if(!C)return;const t=C.currentTime;MB.gain.setTargetAtTime(vol*(SND.sp>t?.38:1),t,.18)};
+// ---- alətlər ----
+const f=m=>440*2**((m-69)/12),env=(t,a,d,v,r=.02)=>{const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setTargetAtTime(.0001,t+a+r,d);return g},
+osc=(T,q,t,l,o,dt=0)=>{const s=C.createOscillator();s.type=T;s.frequency.value=q;s.detune.value=dt;s.connect(o);s.start(t);s.stop(t+l);return s},flt=(T,q,Q=1)=>{const F=C.createBiquadFilter();F.type=T;F.frequency.value=q;F.Q.value=Q;return F},
+nz=(t,l,F,v,a=.001,o=MB)=>{const s=C.createBufferSource();s.buffer=NB;s.loop=true;const g=env(t,a,l,v,0);s.connect(F).connect(g).connect(o);s.start(t,Math.random()*.5);s.stop(t+l*6+.05)},
+kick=(t,v=.9,p=52)=>{const g=env(t,.002,.11,v,.03),s=osc('sine',p*3,t,.6,g);s.frequency.exponentialRampToValueAtTime(p,t+.07);g.connect(MB)},snare=(t,v=.4)=>{nz(t,.055,flt('bandpass',1900,.6),v);const g=env(t,.001,.05,v*.6);osc('triangle',190,t,.3,g);g.connect(MB)},clap=(t,v=.35)=>{for(const d of[0,.011,.023])nz(t+d,d>.02?.07:.008,flt('bandpass',1500,1.1),v);nz(t+.02,.1,flt('bandpass',1700,.8),v*.3,.001,RV)},hat=(t,v=.12,l=.018)=>nz(t,l,flt('highpass',7600),v),
+ep=(m,t,l,v=.16)=>{const F=flt('lowpass',1500),g=env(t,.006,l*.6,v,.05),h=env(t,.002,.09,v*.35);osc('sine',f(m),t,l*3,g);osc('triangle',f(m),t,l*3,g,5);osc('sine',f(m)*4,t,.6,h);h.connect(F);g.connect(F);F.connect(MB);F.connect(RV)},
+pad=(ms,t,l,v=.05,q=1100)=>{const F=flt('lowpass',q*.6,.8);F.frequency.linearRampToValueAtTime(q,t+l*.5);F.frequency.linearRampToValueAtTime(q*.6,t+l);const g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+l*.25);g.gain.setValueAtTime(v,t+l*.8);g.gain.linearRampToValueAtTime(.0001,t+l*1.15);for(const m of ms)for(const d of[-9,7])osc('sawtooth',f(m),t,l*1.2,g,d);g.connect(F);F.connect(MB);F.connect(RV)},
+bass=(m,t,l,v=.3,T='sine',q=500)=>{const F=flt('lowpass',q,1.5),g=env(t,.008,l*.35,v,l*.5);osc(T,f(m),t,l*2.4,g);if(T!='sine')osc('sine',f(m),t,l*2.4,g);g.connect(F).connect(MB)},
+lead=(m,t,l,v=.07,q=2400)=>{const F=flt('lowpass',q,2),g=env(t,.004,l*.5,v,.02);osc('sawtooth',f(m),t,l*3,g,4);osc('square',f(m),t,l*3,g,-5);g.connect(F);F.connect(MB);F.connect(RV)};
+// tar: dartılmış sim (Karplus-Strong)
+const KS={},tar=(m,t,v=.5)=>{const k=Math.round(m*4)/4;let b=KS[k];if(!b){const sr=C.sampleRate,q=f(k),n=sr*1.5|0,N=sr/q,L=Math.floor(N-.5),fr=N-.5-L;b=KS[k]=C.createBuffer(1,n,sr);const d=b.getChannelData(0),r=new Float32Array(L+2);let lp=0;for(let i=0;i<L+2;i++){lp+=.62*((Math.random()*2-1)-lp);r[i]=lp}let p=0,o1=0;const M=L+1;for(let i=0;i<n;i++){const a=r[p%M],c=r[(p+1)%M],y=a*(1-fr)+c*fr,z=.4965*(y+o1);o1=y;r[p%M]=z;d[i]=y*(1-i/n);p++}let mx=0;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=mx||1}
+const s=C.createBufferSource(),g=C.createGain(),F=flt('peaking',2300,1);F.gain.value=5;s.buffer=b;g.gain.value=v;s.connect(F).connect(g);g.connect(MB);g.connect(RV);s.start(t)},
+dum=(t,v=.7)=>{const g=env(t,.002,.12,v,.02),s=osc('sine',150,t,.6,g);s.frequency.exponentialRampToValueAtTime(84,t+.06);g.connect(MB);nz(t,.012,flt('bandpass',700,1),v*.4)},tek=(t,v=.35)=>{nz(t,.02,flt('bandpass',3100,2.2),v);const g=env(t,.001,.03,v*.5);osc('triangle',420,t,.15,g);g.connect(MB)};
+// ---- stansiyalar: 16-lıq addımlar, hər mahnı 48 xanə, sonra yeni tonallıq və yeni melodiya ----
+const rn=s=>()=>{s=s*16807%2147483647;return s/2147483647},pk=(r,a)=>a[r()*a.length|0],CH={m7:[0,3,7,10],M7:[0,4,7,11],s:[0,5,7,12],m:[0,3,7,12],M:[0,4,7,12]};
+const PRG={lofi:[[[0,'m7'],[8,'M7'],[3,'M7'],[10,'M']],[[0,'m7'],[5,'m7'],[10,'M'],[3,'M7']],[[8,'M7'],[7,'m7'],[0,'m7'],[0,'m7']]],syn:[[[0,'m'],[8,'M'],[3,'M'],[10,'M']],[[0,'m'],[10,'M'],[8,'M'],[7,'m']],[[8,'M'],[10,'M'],[0,'m'],[0,'m']]],hou:[[[0,'m7'],[0,'m7'],[8,'M7'],[10,'M']],[[0,'m7'],[3,'M7'],[5,'m7'],[7,'m7']]]};
+const ST=[{k:'lofi',n:'Zirvə Lo-fi',d:'Sakit, dağa baxmaq üçün',b:80},{k:'hou',n:'Şahdağ Dance',d:'Sürətli eniş üçün',b:122},{k:'syn',n:'Gecə Synth',d:'Gecə trası üçün',b:104},{k:'tar',n:'Tar və nağara',d:'Azərbaycan ritmi, 6/8',b:112}];
+let S=null;const song=st=>{const r=rn(1+Math.random()*2e9|0);for(let i=0;i<5;i++)r();S={st,r,i:0,t:C.currentTime+.12,key:45+(r()*8|0),pr:st.k=='tar'?null:pk(r,PRG[st.k]),mel:Array.from({length:32},()=>r()),bp:st.b*(1+(r()-.5)*.06)}},
+STEP={lofi(q,i,t,d){const b=i>>4,s=i&15,c=q.pr[b&3],ro=q.key+c[0],n=CH[c[1]].map(x=>ro+12+x),dr=b>1&&b%16<14,sw=s&1?d*.22:0;t+=sw;if(s==0){n.forEach((m,j)=>ep(m,t+j*.018,1.5,.13));bass(ro-(ro>50?12:0),t,.9,.34)}if(s==10&&q.mel[b&31]>.35)n.slice(1).forEach(m=>ep(m,t,.5,.08));if(s==7||s==11&&q.mel[(b+9)&31]>.5)bass(ro-(ro>50?12:0),t,.3,.24);if(dr){if(s==0||s==9||s==6&&b&1)kick(t,.75);if(s==4||s==12)snare(t,.26);if(!(s&1)||q.mel[s]>.8)hat(t,s&2?.075:.05)}if(b%8>3&&!(s&1)&&q.mel[(b*3+s)&31]>.62)ep(ro+24+[0,3,5,7,10,12][q.mel[(b+s)&31]*6|0],t,.6,.1);if(q.mel[(i*7)&31]>.86)nz(t+Math.random()*d,.002,flt('highpass',3000),.05)},
+hou(q,i,t,d){const b=i>>4,s=i&15,c=q.pr[b&3],ro=q.key+c[0],n=CH[c[1]].map(x=>ro+12+x),br=b%24>=16&&b%24<20,on=b>1;if(!br&&s%4==0)kick(t,.95,50);if(on&&!br){if(s==4||s==12)clap(t,.3);if(s%4==2)hat(t,.17,.05);if(s&1)hat(t,.05)}if(s==0||s==3||s==6||s==10||s==13&&b&1)if(b>3||br)n.forEach(m=>lead(m,t,.16,.034,br?1000:1900));if(on&&!br&&[2,3,6,7,10,11,14].includes(s))bass(ro-(ro>48?12:0),t,.13,.3,'sawtooth',520);if(s==0&&(br||b%8>3))pad(n,t,d*16,.026,br?2400:1300);if(b%16>7&&!(s&1)&&q.mel[(b%4*8+s/2)&31]>.5)lead(ro+24+[0,3,7,10,12][q.mel[(s+b%2*5)&31]*5|0],t,.12,.055,3200);if(b%24==19&&s>7)snare(t,.08+s*.012)},
+syn(q,i,t,d){const b=i>>4,s=i&15,c=q.pr[b&3],ro=q.key+c[0],n=CH[c[1]].map(x=>ro+12+x),br=b%24>19;if(s==0)pad(n,t,d*16,.05,1500);if(!(s&1)&&b>1)bass(ro-(ro>48?12:0),t,.16,.26,'sawtooth',620);if(b>3&&!br){if(s==0||s==8||s==11&&b&1)kick(t,.9);if(s==4||s==12){snare(t,.34);clap(t,.14)}if(!(s&1))hat(t,s%4?.09:.05)}lead(n[[0,1,2,3,2,1,3,2][s&7]]+12,t,.11,b>1?.036:.022,1500+900*Math.sin(b*.6));if(b%16>7&&s%4==0&&q.mel[(b%4*4+s/4)&31]>.3)lead(ro+24+[0,3,5,7,10,12][q.mel[(b%8*4+s/4)&31]*6|0],t,.42,.07,2600)},
+// Şur ladına yaxın pillələr: ikinci pillə dörddəbir ton alçaqdır
+tar(q,i,t,d){const b=i/12|0,s=i%12,SC=[0,1.5,3,5,7,8,10,12,13.5,15,17],k=q.key+7;if(b>1){if(s==0)dum(t,.75);if(s==6)dum(t,.5);if(s==3||s==4||s==9||s==10&&b&1)tek(t,s==9?.34:.2);if(b%4==3&&s>8)tek(t,.24)}if(s==0||s==6){tar(k-12,t,.34);tar(k-5,t+.012,.2)}const ph=b%8,a=q.mel[(ph*5+s)&31];q.pos??=4;const go=s%3==0||s%3==2&&a>.55||s%3==1&&a>.82;if(b>0&&go){const tg=ph<3?4:ph<6?7:ph==6?3:0;q.pos=Math.max(0,Math.min(10,q.pos+(a<.42?-1:a<.8?1:a<.9?2:-2)+Math.sign(tg-q.pos)*(a>.6?1:0)));if(ph==7&&s>5)q.pos=0;const m=k+12+SC[q.pos];if(ph==7&&s==6||a>.93)for(let j=0;j<6;j++)tar(m,t+j*d*.5,.42-.03*j);else tar(m,t,.5)}if(b%8==0&&s==0&&b>0)pad([k,k+7],t,d*48,.022,700)}};
+const tick=()=>{duck();if(!S||!cur||cur.t!='st')return;const d=S.st.k=='tar'?60/S.bp/3:60/S.bp/4,n=S.st.k=='tar'?12:16,ah=document.hidden?1.7:.5;if(S.t<C.currentTime-.2)S.t=C.currentTime+.05;while(S.t<C.currentTime+ah){STEP[S.st.k](S,S.i,S.t,d);S.t+=d;if(++S.i>=n*48){song(S.st);S.t+=.8}}};
+// ---- öz musiqiniz: bu brauzerdə saxlanır, heç yerə göndərilmir ----
+const DB=()=>new Promise(r=>{try{const q=indexedDB.open('sahdag3d',1);q.onupgradeneeded=()=>q.result.createObjectStore('mus',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}}),tx=async(m,fn)=>{const d=await DB();if(!d)return null;return new Promise(r=>{try{const t=d.transaction('mus',m),q=fn(t.objectStore('mus'));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}})};
+const load=async()=>{const a=await tx('readonly',s=>s.getAll());if(a)for(const x of a.sort((p,q)=>p.id-q.id))if(!LIST.some(y=>y.id==x.id))LIST.push(x);draw()},
+add=async fs=>{let n=0;for(const F of fs){if(!/^audio\//.test(F.type)&&!/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(F.name))continue;const o={id:Date.now()+n++,n:F.name.replace(/\.[^.]+$/,''),b:F};LIST.push(o);tx('readwrite',s=>s.put(o))}if(!n){note('Bu fayl musiqi deyil. MP3, M4A, OGG, WAV və ya FLAC seçin.');return}note('');draw();play({t:'my',i:LIST.length-n})},
+rem=i=>{const o=LIST[i];LIST.splice(i,1);tx('readwrite',s=>s.delete(o.id));if(cur&&cur.t=='my'){if(cur.i==i)stop();else if(cur.i>i)cur.i--}draw()};
+let msg='',url=null,dec=null;const note=t=>{msg=t;draw()};
+const stop=()=>{cur=null;S=null;lvStop();if(el){el.pause()}if(dec){try{dec.stop()}catch(e){}dec=null}if(MB){const o=MB;/* çalınan notlar yumşaq kəsilir */o.gain.setTargetAtTime(0,C.currentTime,.05);const nw=C.createGain();nw.gain.value=vol;setTimeout(()=>{try{o.disconnect()}catch(e){}},400);MB=nw;MB.connect(CP);const g=C.createGain();g.gain.value=.5;RV.disconnect();RV.connect(g).connect(MB);if(srcN){srcN.disconnect();srcN.connect(MB)}}draw()};
+const off=()=>{if(A){A.store.rOn=0;A.save()}stop()},play=(c,D=0)=>{if(!ctx()){note('Səs açılmadı. Bir də basın.');return}dr=D;stop();msg='';cur=c;if(c.t=='lv'){ri=c.i;if(A)A.store.ri=ri;lvPlay(c.i)}else if(c.t=='st'){song(ST[c.i])}else{const o=LIST[c.i];if(!o){cur=null;return}if(!el){el=new Audio();el.onended=()=>nx(1);srcN=C.createMediaElementSource(el);srcN.connect(MB)}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(o.b);el.src=url;const id=o.id;el.play().catch(async()=>{if(!cur||cur.t!='my'||!LIST[cur.i]||LIST[cur.i].id!=id)return;try{const b=await C.decodeAudioData(await o.b.arrayBuffer());if(!cur||!LIST[cur.i]||LIST[cur.i].id!=id)return;dec=C.createBufferSource();dec.buffer=b;dec.connect(MB);dec.onended=()=>{if(dec&&cur&&cur.t=='my')nx(1)};dec.start()}catch(e){note('«'+o.n+'» oxunmadı. Başqa formatda yoxlayın.')}})}clearInterval(tm);tm=setInterval(tick,110);tick();if(A){A.store.ph={t:c.t,i:c.i};A.store.rOn=1;A.save()}draw()},
+nx=d=>{tr=0;const D=d<0?-1:1;if(!cur||cur.t=='st'){const n=LV.length;if(cur)stop();ri=(ri+(d||0)+n)%n;A.store.ri=ri;A.save();if(LOC)play({t:'lv',i:ri},D);else draw();return}const n=cur.t=='st'?ST.length:cur.t=='lv'?LV.length:LIST.length;play({t:cur.t,i:(cur.i+d+n)%n},D)};
+// ---- Azərbaycan radiolarının canlı axınları. [ad, izah, axın, səhifə] ----
+const LOC=/^(localhost|127\.0\.0\.1|\[::1\])$|\.github\.io$/.test(location.hostname)&&!/kenar/.test(location.search);
+const LV=[['Araz FM','103.3','https://s14.myradiostream.com/30454/listen.mp3'],
+['Avto FM','Sürücülər üçün','http://5.191.241.101:8000/avtofm'],
+['106 FM','Musiqi','https://audiostr.atv.az/106fm'],
+['106.3 FM','Musiqi','https://audiostr.atv.az/106.3fm'],
+['Media FM','105.5','https://icecast.livetv.az/mediafm'],
+['Xəzər FM','103.0','https://s40.myradiostream.com/22546/listen.mp3'],
+['Yurd FM','90.7','https://icecast.livetv.az/yurdfm'],
+['Enerji FM','101.1','https://icecast.livetv.az/antennfm'],
+['ASAN Radio','Musiqi və xəbər','https://play.asanradio.az/'],
+['Real FM','107.0','http://94.20.137.130:8995/realfm'],
+['Dalğa FM','92.5','https://live.dinle.az/dalgafm'],
+['Planet FM','88.7','https://live.dinle.az/planetfm'],
+['İctimai Radio','90.0','https://stream.itv.az/rtmp:/radio/playlist.m3u8','https://90fm.az/'],
+['Sağlam Radio','93.0','https://s24.myradiostream.com/:17446/listen.mp3'],
+['Kəpəz FM','Gəncə','http://85.132.78.122:3344/now'],
+['Baku Hit FM','Hitlər','https://stream.bakuradioalliance.az/hitfm'],
+['Baku Retro FM','Retro','https://stream.bakuradioalliance.az/retrofm'],
+['Baku Jazz Radio','Caz','https://a9.asurahosting.com/listen/bakujazzredio/radio.mp3'],
+['Media FM Muğam','Muğam','https://icecast.livetv.az/mediamugam'],
+['Media FM Caz','Caz','https://icecast.livetv.az/mediajazz'],
+['Media FM Relax','Sakit','https://icecast.livetv.az/mediarelax'],
+['Naz Radio','İnternet radiosu','https://s2.myradiostream.com/5286/listen.mp3'],
+['Best FM','İnternet radiosu','https://radyo.radyoimza.com:8012/stream'],
+['AutoLife Radio','İnternet radiosu','https://radio.autoliferadio.com:8005/radio'],
+['Vintage Radio','Köhnə mahnılar','https://trucker.autoliferadio.com:1045/stream'],
+['Day.Az Radio','İnternet radiosu','https://radio.day.az:9443/aac128'],
+['Anti Radio','İnternet radiosu','https://stream.antiradio.net/listen/anti_radio/mp3'],
+['Yalnız FM','İnternet radiosu','https://listen.radioking.com/radio/103396/stream/142219'],
+['Radio YSF','İnternet radiosu','https://icecast.livetv.az/yusif'],
+['Sən Günəşsən','İnternet radiosu','https://a5.asurahosting.com:6560/radio.mp3'],
+['Qəbələ Radio','Qəbələ','https://a5.asurahosting.com:8040/radio.mp3'],
+['Ağdam Radio','Ağdam','https://a2.asurahosting.com:6650/radio.mp3'],
+['Uşaqlar Radio','Uşaqlar üçün','https://a2.asurahosting.com:7660/radio.mp3'],
+['Araz Market Radio','Mağaza radiosu','http://5.191.241.101:8000/arazmarket'],
+['Bravo Radio','Mağaza radiosu','http://5.191.241.101:8000/bravo'],
+['Rahat Market Radio','Mağaza radiosu','http://5.191.241.101:8000/rahatmarket'],
+['Space FM','104.0','https://stream.surfernetwork.com/rxzd8t0l1ivvv']].filter(s=>location.protocol!='https:'||!LOC||/^https/.test(s[2])),
+// canlı axını açılmayanlar: yalnız səhifəsi açılır
+LP=[['Azərbaycan Radiosu','https://azradio.az/az'],['Beynəlxalq Radio','https://internationalradio.az/az'],['Lider FM','https://mytuner-radio.com/radio/lider-fm-413379/']];
+// claude.ai səhifəsi kənar səsi bağlayır; öz kompüterdən açılan surətdə radio oyunun içində çalır
+let lv=null,hl=null,dr=0,tr=0,ri=0;
+const lvStop=()=>{if(hl){hl.destroy();hl=null}if(lv){lv.onerror=lv.onplaying=null;lv.pause();lv.removeAttribute('src');lv.load();lv=null}},
+lvPlay=async i=>{const s=LV[i],a=lv=new Audio();a.volume=vol;let bad=0;const er=()=>{if(lv!=a||bad)return;bad=1;const D=dr;stop();if(D&&tr<6){tr++;play({t:'lv',i:(i+D+LV.length)%LV.length},D);return}note('«'+s[0]+'» indi cavab vermir. Başqa radio seçin.')};
+a.onerror=er;a.onplaying=()=>{if(lv==a){tr=0;draw()}};
+if(/m3u8/.test(s[2])&&!a.canPlayType('application/vnd.apple.mpegurl')){if(!window.Hls)await new Promise(r=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';e.onload=e.onerror=r;document.head.append(e)});if(lv!=a)return;if(!window.Hls)return er();hl=new Hls;hl.on(Hls.Events.ERROR,(e,d)=>d.fatal&&er());hl.loadSource(s[2]);hl.attachMedia(a)}else a.src=s[2];
+a.play().catch(e=>{if(e.name=='NotAllowedError'){if(lv==a){stop();note('Səs açılmadı. Bir də basın.')}}else if(e.name!='AbortError')er()});
+setTimeout(()=>{if(lv==a&&a.readyState<2)er()},dr?8000:15000)};
+// ---- görünüş ----
+let box=null,tab='rad',body=null,now=null;const btn=(t,fn,c)=>{const b=$('button',c||'',t);b.onclick=e=>{b.blur();fn(e)};return b};
+let chp=null;
+// ekrandakı radio zolağı: stansiyanın adı və üç düymə
+const opened=()=>{if(A&&A.now)A.now(LV[ri][0]+' yeni vərəqdə açıldı. Söndürmək üçün o vərəqi bağlayın.')},chip=()=>{if(!chp){const h=document.getElementById('hud');if(!h)return;chp=$('div','p');chp.id='rch';const t=$('div','rn');t.append($('i'),$('b'),$('small'));const r=$('div','rb');for(const[a,k,n,s]of[['p','J','Əvvəlki','‹'],['o','L','','■'],['n','K','Növbəti','›']]){const b=a=='o'&&!LOC?$('a'):btn('',()=>a=='o'?P.tog():nx(a=='p'?-1:1));if(a=='o'&&!LOC){b.target='_blank';b.rel='noopener';b.onclick=e=>{if(cur){e.preventDefault();off()}else opened()}}b.dataset.a=a;b.append($('kbd','',k),$('span','',n),$('em','',s));r.append(b)}chp.append(t,r);h.append(chp)}
+const on=!!cur,o=chp.querySelector('[data-a=o]');chp.classList.toggle('on',on&&(cur.t!='lv'||lv&&lv.readyState>2));if(!LOC)o.href=LV[ri][3]||LV[ri][2];chp.querySelector('b').textContent=on?P.nm():LV[ri][0];chp.querySelector('small').textContent=!on?LOC?'sönükdür':'yeni vərəqdə açılır':cur.t=='lv'?lv&&lv.readyState>2?LV[cur.i][1]:'Qoşulur…':cur.t=='st'?'Oyunun musiqisi':'Musiqiniz';
+o.querySelector('span').textContent=on?'Söndür':LOC?'Aç':'Dinlə';o.querySelector('em').textContent=on?'■':'▶';for(const[a,n]of[['p','Əvvəlki radio'],['o',on?'Radionu söndür':LV[ri][0]+' radiosunu aç'],['n','Növbəti radio']])chp.querySelector('[data-a='+a+']').setAttribute('aria-label',n)};
+const draw=()=>{chip();if(!box||box.hidden)return;for(const b of box.querySelectorAll('[data-pt]'))b.setAttribute('aria-pressed',b.dataset.pt==tab);const sT=body.scrollTop;setTimeout(()=>body.scrollTop=sT);body.textContent='';
+if(tab=='my'){const l=$('label','up','Telefondan və ya kompüterdən musiqi seç'),i=document.createElement('input');i.type='file';i.multiple=true;i.accept='audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac';i.onchange=()=>{add([...i.files]);i.value=''};l.append(i);body.append(l);if(msg)body.append($('p','er',msg));if(!LIST.length)body.append($('p','em','Seçdiyiniz mahnılar burada görünəcək. Onlar yalnız sizin cihazda qalır, heç yerə göndərilmir.'));LIST.forEach((o,j)=>{const r=$('div','tr'),a=cur&&cur.t=='my'&&cur.i==j,b=btn(o.n,()=>a?off():play({t:'my',i:j}));b.setAttribute('aria-pressed',!!a);r.append(b,btn('Sil',()=>rem(j),'dl'));body.append(r)})}
+else if(tab=='rad'){if(msg)body.append($('p','er',msg));body.append($('h4','','Azərbaycan radioları, canlı'));if(!LOC)body.append($('p','em','claude.ai canlı radionu oyunun içində çalmağa icazə vermir, ona görə kanal yeni vərəqdə açılır. Oyunun içində dinləmək üçün iş masasındakı «Şahdağ 3D» qovluğundan «Oyunu aç» faylını işə salın.'));
+const g=$('div','rl'),lk=(n,d,u)=>{const a=$('a');a.append($('b','',n),$('small','',d));a.href=u;a.target='_blank';a.rel='noopener';a.onclick=()=>off();return a};LV.forEach((s,j)=>{if(!LOC){g.append(lk(s[0],s[1],s[3]||s[2]));return}const a=cur&&cur.t=='lv'&&cur.i==j,b=btn('',()=>a?off():play({t:'lv',i:j}));b.append($('b','',s[0]),$('small','',a?lv&&lv.readyState>2?'Çalır':'Qoşulur…':s[1]));b.setAttribute('aria-pressed',!!a);g.append(b)});for(const[n,u]of LP)g.append(lk(n,'Səhifəsi açılır',u));body.append(g);
+body.append($('h4','','Oyunun öz musiqisi'));ST.forEach((s,j)=>{const a=cur&&cur.t=='st'&&cur.i==j,b=btn('',()=>a?off():play({t:'st',i:j}),'sta');b.append($('b','',s.n),$('small','',a?'Çalır':s.d));b.setAttribute('aria-pressed',!!a);body.append(b)})}
+else if(A&&A.wx)A.wx(body);
+now.querySelector('b').textContent=cur?cur.t=='st'?ST[cur.i].n:cur.t=='lv'?LV[cur.i][0]:LIST[cur.i]?.n||'':LV[ri][0];now.querySelector('.pp').textContent=cur?'Dayan':'Çal'};
+P.init=a=>{A=a;ri=(a.store.ri|0)%LV.length;vol=a.store.mv??.6;box=$('div','p');box.id='phone';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','Telefon');const h=$('header');h.append($('h2','','Telefon'),btn('Bağla',()=>P.open(0),'cl'));const s=$('div','seg');for(const[k,n]of[['rad','Radio'],['my','Musiqim'],['wx','Hava']]){const b=btn(n,()=>{tab=k;draw()});b.dataset.pt=k;s.append(b)}body=$('div','bd');now=$('div','nw');const v=document.createElement('input');v.type='range';v.min=0;v.max=1;v.step=.05;v.value=vol;v.setAttribute('aria-label','Musiqinin səsi');v.oninput=()=>{vol=+v.value;a.store.mv=vol;a.save();duck()};v.onchange=()=>v.blur();const c=$('div','ct');c.append(btn('Əvvəlki',()=>nx(-1)),btn('Çal',()=>P.tog(),'pp'),btn('Növbəti',()=>nx(1)));now.append($('b','','Musiqi yoxdur'),c,v);box.append(h,s,body,now);document.body.append(box);chip();load()};
+P.open=(v,t)=>{if(!box)return;const w=v==null?box.hidden:!!v;if(t)tab=t;box.hidden=!w;draw();A&&A.vis&&A.vis(w)};P.nm=()=>!cur?'':cur.t=='lv'?LV[cur.i][0]:cur.t=='st'?ST[cur.i].n:LIST[cur.i]?.n||'';P.tog=()=>{if(cur)off();else if(LOC)nx(0);else chp&&chp.querySelector('[data-a=o]').click()};P.auto=()=>{if(cur||!A||A.store.rOn===0)return;const l=A.store.ph;if(l&&l.t=='my'&&LIST[l.i])play(l,1);else if(LOC)play({t:'lv',i:ri},1);if(cur&&A.say)A.say('Radio: '+P.nm()+(matchMedia('(pointer:coarse)').matches?'. Dəyişmək üçün «Radio» düyməsinə basın.':'. J və K kanalı dəyişir, L söndürür, B siyahını açır.'))};P.LV=LV;P.off=off;P.live=()=>lv;P.draw=draw;P.play=play;P.stop=stop;P.add=add;P.next=nx;P.LIST=LIST;P.ST=ST;Object.defineProperty(P,'cur',{get:()=>cur});window.PHONE=P})();

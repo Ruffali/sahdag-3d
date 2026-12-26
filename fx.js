@@ -1,0 +1,130 @@
+// Son emal. Səhnə HDR toxumaya dərinliklə birlikdə çəkilir; sonra:
+// künclərdə kölgələnmə (AO), günəşə doğru yaxın kölgələr, günəş şüaları, hava dumanı (uzaq dağlar solğunlaşır),
+// yerdə bulud kölgələri, parıltı, linza ləkələri, sürət bulanıqlığı, itiləmə, rəng tonu, vinyet.
+const NLM=coarse?6:14;const FXP=(()=>{
+const q=new T.Mesh(new T.PlaneGeometry(2,2)),sc=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1);sc.add(q);q.frustumCulled=false;
+const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const mk=(fs,un,x)=>new T.ShaderMaterial({...x,vertexShader:VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false});
+const U={t:{value:null},b1:{value:null},b2:{value:null},ex:{value:1},sp:{value:0},px:{value:new T.Vector2()},tm:{value:0},red:{value:0},cold:{value:0},ko:{value:0},dir:{value:new T.Vector2(1,0)},sun:{value:new T.Vector3(.5,.5,0)},
+dp:{value:null},ao:{value:null},ry:{value:null},cp:{value:new T.Vector4(.4,42000,1,1)},sv:{value:new T.Vector3(0,1,0)},sw:{value:new T.Vector3(0,1,0)},cr:{value:new T.Matrix3()},cy:{value:1500},fc:{value:new T.Color(1,1,1)},scl:{value:new T.Color(1,1,1)},fk:{value:new T.Vector3(0,1/700,1400)},qa:{value:0},qr:{value:0},rp:{value:new T.Vector2()},shp:{value:.45},nt:{value:NT},cw:{value:new T.Vector3()},cl_:skyU.cl,ct:skyU.t,cs:{value:0},s0:TRM.s0,s1:TRM.s1,smk:TRM.mk,tso:{value:0},ln:{value:0},lp:{value:Array.from({length:NLM},()=>new T.Vector4(0,-9e3,0,0))},ld:{value:Array.from({length:NLM},()=>new T.Vector4())},lc:{value:Array.from({length:NLM},()=>new T.Vector3())},hp:{value:new T.Vector4()},hd:{value:new T.Vector3(0,0,-1)},am:{value:new T.Vector3(1,1,1)},hz:{value:0},gn:{value:0}};
+// dərinlikdən məsafə və kamera fəzasında nöqtə
+const DG=`uniform highp sampler2D dp;uniform vec4 cp;float lin(float d){return 2.*cp.x*cp.y/(cp.y+cp.x-(d*2.-1.)*(cp.y-cp.x));}vec3 vp(vec2 p,float l){return vec3((p*2.-1.)*cp.zw*l,-l);}float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+`;
+const mDown=mk(`uniform sampler2D t;uniform vec2 px;varying vec2 u;void main(){vec3 c=(texture2D(t,u+px*vec2(-1.,-1.)).rgb+texture2D(t,u+px*vec2(1.,-1.)).rgb+texture2D(t,u+px*vec2(-1.,1.)).rgb+texture2D(t,u+px*vec2(1.,1.)).rgb)*.25;c=min(c,vec3(24.));float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*(.02+smoothstep(1.7,3.4,l)),1.);}`,{t:U.t,px:U.px});
+const mBlur=mk(`uniform sampler2D t;uniform vec2 px,dir;varying vec2 u;void main(){vec2 d=px*dir;vec3 c=texture2D(t,u).rgb*.2270270+(texture2D(t,u+d*1.3846154).rgb+texture2D(t,u-d*1.3846154).rgb)*.3162162+(texture2D(t,u+d*3.2307692).rgb+texture2D(t,u-d*3.2307692).rgb)*.0702703;gl_FragColor=vec4(c,1.);}`,{t:U.t,px:U.px,dir:U.dir});
+// AO: nöqtənin ətrafındakı səthlər onu nə qədər örtür. G kanalı: günəşə doğru qısa şüa (yaxın kölgə)
+const mAO=mk(DG+`uniform vec2 px;uniform vec3 sv;varying vec2 u;
+void main(){float d=texture2D(dp,u).r;if(d>=.99999||d<.02){gl_FragColor=vec4(1.,0.,0.,1.);return;}float l=lin(d);if(l>260.){gl_FragColor=vec4(1.,0.,0.,1.);return;}
+vec3 p=vp(u,l);vec2 ex=vec2(px.x*2.,0.),ey=vec2(0.,px.y*2.);
+float lr=lin(texture2D(dp,u+ex).r),ll=lin(texture2D(dp,u-ex).r),lu=lin(texture2D(dp,u+ey).r),ld=lin(texture2D(dp,u-ey).r);
+vec3 dx=abs(lr-l)<abs(ll-l)?vp(u+ex,lr)-p:p-vp(u-ex,ll),dy=abs(lu-l)<abs(ld-l)?vp(u+ey,lu)-p:p-vp(u-ey,ld);vec3 n=normalize(cross(dx,dy));
+float R=1.15,rp=min(R/l*.5/cp.w,.1),a0=ign(gl_FragCoord.xy)*6.2832,j0=ign(gl_FragCoord.yx+31.),occ=0.;vec2 asp=vec2(cp.w/cp.z,1.);
+for(int i=0;i<6;i++){float a=a0+float(i)*1.0472;vec2 dr=vec2(cos(a),sin(a))*asp*rp;for(int j=0;j<2;j++){vec2 su=u+dr*(float(j)+.35+j0*.65)*.5;float sd=texture2D(dp,su).r;vec3 v=vp(su,lin(sd))-p;float dd=dot(v,v);
+occ+=max(0.,dot(n,v)*inversesqrt(dd+1e-4)-.09)/(1.+dd/(R*R*.5))*step(.02,sd);}}
+float ao=1.-clamp(occ/12.*4.4,0.,.92);ao=mix(ao,1.,smoothstep(110.,260.,l));
+float cs=0.,nl=dot(n,sv);if(nl>.02&&l<90.){float len=min(1.3,.22+l*.05);vec3 ro=p+n*(.025+l*.004);for(int i=0;i<10;i++){float t=(float(i)+j0)/10.*len;vec3 r=ro+sv*t;if(r.z>-cp.x)break;vec2 ru=r.xy/(-r.z)/cp.zw*.5+.5;if(ru.x<0.||ru.x>1.||ru.y<0.||ru.y>1.)break;float sd=texture2D(dp,ru).r;if(sd<.02)continue;float df=-r.z-lin(sd);if(df>.03+l*.004&&df<.3+l*.02){cs=1.-t/len*.55;break;}}
+cs*=smoothstep(.02,.2,nl)*(1.-smoothstep(45.,90.,l));}
+gl_FragColor=vec4(ao,cs,0.,1.);}`,{dp:U.dp,cp:U.cp,px:U.px,sv:U.sv});
+// AO-nu hamarlayır, amma dərinlik fərqi olan kənarları saxlayır
+const mAB=mk(DG+`uniform sampler2D t;uniform vec2 px,dir;varying vec2 u;void main(){float l0=lin(texture2D(dp,u).r);vec2 s=texture2D(t,u).rg;float w=1.;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 o=u+dir*px*float(i)*1.45;float li=lin(texture2D(dp,o).r),wi=exp(-abs(float(i))*.32)/(1.+abs(li-l0)/(l0*.03+.02)*4.);s+=texture2D(t,o).rg*wi;w+=wi;}gl_FragColor=vec4(s/w,0.,1.);}`,{dp:U.dp,cp:U.cp,t:U.t,px:U.px,dir:U.dir});
+// Günəş şüaları: nöqtədən günəşə gedən xətt üzrə səmanın nə qədəri açıqdır
+const mRay=mk(DG+`uniform vec3 sun;varying vec2 u;void main(){if(sun.z<=0.){gl_FragColor=vec4(0.);return;}vec2 dl=sun.xy-u;float j=ign(gl_FragCoord.xy),acc=0.;for(int i=0;i<28;i++){vec2 s=u+dl*(float(i)+j)/28.;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.){acc+=.55;continue;}acc+=step(.99999,texture2D(dp,s).r);}
+acc/=28.;vec2 e=dl;e.x*=cp.z/cp.w;gl_FragColor=vec4(vec3(acc*acc*exp(-dot(e,e)*2.4)*sun.z),1.);}`,{dp:U.dp,cp:U.cp,sun:U.sun});
+const mOut=mk(DG+CLD+`uniform sampler2D t,b1,b2,ao,ry,nt,s0,s1;uniform float smk,tso;uniform float ex,sp,tm,red,cold,ko,cy,qa,qr,shp,cl_,ct,cs;uniform vec3 sun,fc,scl,sw,fk,cw;uniform mat3 cr;uniform vec2 rp;uniform float ln,hz;uniform vec4 lp[${NLM}],ld[${NLM}],hp;uniform vec3 lc[${NLM}],hd,am;varying vec2 u;
+vec3 fit(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
+vec3 aces(vec3 c){const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);const mat3 B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);return clamp(B*fit(A*(c/.6)),0.,1.);}
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float fa(float x){return x*inversesqrt(1.+.4053*x*x);}
+void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(t,u).rgb;
+// itiləmə: qonşu nöqtələrlə fərqi gücləndirir, amma onların hüdudundan çıxmır
+if(false){vec3 n1=texture2D(t,u+vec2(rp.x,0.)).rgb,n2=texture2D(t,u-vec2(rp.x,0.)).rgb,n3=texture2D(t,u+vec2(0.,rp.y)).rgb,n4=texture2D(t,u-vec2(0.,rp.y)).rgb;vec3 mn=min(c,min(min(n1,n2),min(n3,n4))),mx=max(c,max(max(n1,n2),max(n3,n4)));c=clamp(c+(c-(n1+n2+n3+n4)*.25)*shp,mn,mx);}
+float dz=texture2D(dp,u).r;
+if(qa>.5){vec2 a=texture2D(ao,u).rg;c*=mix(1.,a.r,.9)*(1.-a.g*.3);}
+// hava dumanı: hündürlüklə seyrəlir, günəş tərəfdə isti rəng alır
+if(dz<.99999){vec3 vr=vec3((u*2.-1.)*cp.zw,-1.);float ds=dz>.02?lin(dz)*length(vr):0.;vec3 rd=normalize(cr*vr);
+if(ln>.01){vec3 P=cw+rd*ds,al_=min(c/am,vec3(1.15)),E=vec3(0.),hz_=vec3(0.);vec3 nx=dFdx(P),ny=dFdy(P),N=cross(nx,ny);float nl_=length(N);N=nl_>1e-9?N/nl_:vec3(0.,1.,0.);if(dot(N,rd)>0.)N=-N;N=normalize(mix(N,vec3(0.,1.,0.),smoothstep(60.,220.,ds)));
+for(int i=0;i<${NLM};i++){vec4 L=lp[i];if(L.w<=0.)break;vec3 v=L.xyz-P;float d2=dot(v,v),id=inversesqrt(d2+.02);vec3 lv=v*id;float cn=ld[i].w>.5?smoothstep(-.1,.75,dot(-lv,ld[i].xyz))*1.+.05:1.;
+if(dz>.02)E+=lc[i]*L.w*cn*(max(dot(N,lv),0.)*.85+.15)/(ld[i].w>.5?d2*.5+110.:d2+9.);
+vec3 o=L.xyz-cw;float b=dot(o,rd),h=sqrt(max(dot(o,o)-b*b,.0))+.35;hz_+=lc[i]*min(L.w,7.)*(fa((ds-b)/h)+fa(b/h))/h*(ld[i].w>.5?.55:1.);}
+if(hp.w>0.){vec3 v=P-hp.xyz;float d=length(v);vec3 lv=v/max(d,.01);float a=dot(lv,hd),sp_=smoothstep(.70,.985,a)*.85+smoothstep(.93,.998,a)*1.1+smoothstep(.2,.9,a)*.2;if(dz<=.02)E+=vec3(.5,.52,.55)*hp.w;else E+=vec3(.93,.97,1.)*hp.w*sp_*(max(dot(N,-lv),0.)*.7+.3)*560./(d*d+300.)*smoothstep(.9,1.9,d)*exp(-d*.0065);}
+c+=al_*E*ln+hz_*hz*ln;}
+// buludun kölgəsi: nöqtədən günəşə gedən xətt bulud təbəqəsini harada kəsir
+if(tso>.01&&dz>.02){vec3 P=cw+rd*ds;vec2 a=(P.xz+vec2(${OX.toFixed(3)},${OZ.toFixed(3)}))/vec2(${(2*OX).toFixed(3)},${(2*OZ).toFixed(3)}),b=min(a,1.-a);float e=clamp(min(b.x,b.y)*20.,0.,1.);if(e>0.){float s=1.-mix(texture2D(s0,a).r,texture2D(s1,a).r,smk);c*=mix(vec3(1.),vec3(.45,.49,.57),s*e*tso*smoothstep(.1,.85,dot(c,vec3(.3,.5,.2))));}}
+if(cs>.01){vec3 P=cw+rd*ds;vec2 Q=P.xz+sw.xz*((4175.-P.y)/max(sw.y,.22));float sh_=cden(nt,Q,.22,cl_,ct,cmod(nt,Q,ct),3.4);c*=mix(vec3(1.),vec3(.38,.43,.54),sh_*cs*(1.-smoothstep(9000.,26000.,ds))*smoothstep(.12,1.1,dot(c,vec3(.3,.5,.2))));}
+if(fk.x>0.&&dz>.02){float ry_=abs(rd.y)<1e-4?1e-4:rd.y;float am=fk.x*exp(-(cy-fk.z)*fk.y)*(1.-exp(-ds*ry_*fk.y))/(ry_*fk.y);float f=1.-exp(-max(am,0.)),sd_=max(dot(rd,sw),0.);c=mix(c,mix(fc,scl*1.12,pow(sd_,6.)*.5+sd_*sd_*.16),clamp(f,0.,.88));}}
+else if(fk.x>1.3e-4){vec3 rd=normalize(cr*vec3((u*2.-1.)*cp.zw,-1.));float f=1.-exp(-fk.x*exp(-(cy-fk.z)*fk.y)/(fk.y*max(rd.y,.012)));c=mix(c,fc,clamp(f,0.,.97)*smoothstep(1.3e-4,3.2e-4,fk.x));}
+if(sp>.01){vec2 s=d*sp*r*.26*(dz>.99999?.18:1.);c*=1.3;for(int i=1;i<=6;i++)c+=texture2D(t,u-s*float(i)).rgb*(1.-float(i)*.09);c/=5.41;}
+if(ko>.01){vec2 k=vec2(cos(tm*2.6),sin(tm*3.4))*.016*ko;c=(c*.7+texture2D(t,u+k).rgb+texture2D(t,u-k*1.3).rgb+texture2D(b1,u).rgb*0.)/2.7;}
+vec3 g1=texture2D(b1,u).rgb,g2=texture2D(b2,u).rgb;c+=g1*.5+g2*.75;if(sun.z>0.){vec2 lu=u*vec2(cp.z/cp.w,1.),le=u-sun.xy;le.x*=cp.z/cp.w;float dt_=smoothstep(.5,.72,textureLod(nt,lu*.7+.13,2.5).r);c+=scl*dt_*sun.z*exp(-dot(le,le)*2.2)*.16;}
+if(qr>.5)c+=scl*texture2D(ry,u).r*.34;
+if(sun.z>0.){vec2 e=u-sun.xy;e.x*=1.6;float f=sun.z*exp(-dot(e,e)*5.);c+=scl*f*.22;vec2 gq=.5-(sun.xy-.5)*.55;c+=texture2D(b2,gq+(u-gq)*.7).rgb*vec3(.5,.8,1.)*sun.z*.08;}
+c=aces(c*ex*.99);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.12-cold*.25);c=mix(c,c*c*(3.-2.*c),.38*(1.-smoothstep(.5,.85,l)));
+c*=mix(vec3(.9,.975,1.09),vec3(1.02,1.004,.978),smoothstep(0.,.8,l));c=mix(c,c*vec3(.88,.96,1.1),cold*.5);
+c=mix(c,vec3(dot(c,vec3(.33))),ko*.55);c*=1.-ko*smoothstep(.02,.42,r+ko*.12);c*=1.-r*.5;c=mix(c,vec3(.75,.05,.03)*l*2.,red*.6*smoothstep(.1,.55,r));
+c=pow(c,vec3(1./2.2))+(h(u*917.+tm)-.5)/200.;gl_FragColor=vec4(c,1.);}`,U);
+// zamanla yığma: cari kadrın 9 nöqtəsi + əvvəlki nəticənin hərəkətə görə tapılmış yeri. Alfa .5 oyunçudur (öz hərəkəti ilə qaytarılır), .75 başqa hərəkət edənlərdir
+const TU={t:{value:null},hs:{value:null},sc:{value:null},dp:U.dp,cp:U.cp,cr:U.cr,cw:U.cw,sz:{value:new T.Vector2()},os:{value:new T.Vector2()},jt:{value:new T.Vector2()},pv:{value:new T.Matrix4()},hm:{value:new T.Matrix4()},hp3:{value:new T.Vector4()},rst:{value:1},vt:{value:null},lt:{value:null},ht:{value:null}};
+// 1-ci addım, kiçik ölçüdə: hər nöqtənin hərəkəti və ətrafındakı rənglərin həddi (üç təsvir birdən)
+const mMV=mk(DG+`layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;uniform sampler2D t,sc;uniform vec2 sz,os,jt;uniform mat4 pv,hm;uniform mat3 cr;uniform vec3 cw;uniform vec4 hp3;
+vec3 Y(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}
+void main(){ivec2 c=ivec2(gl_FragCoord.xy),hi=ivec2(sz)-1;vec3 m1=vec3(0.),m2=vec3(0.),mn=vec3(9.),mx=vec3(-9.);float db=1.;ivec2 bo=ivec2(0);
+for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){ivec2 o=ivec2(i,j),p=clamp(c+o,ivec2(0),hi);vec3 s=Y(texelFetch(t,p,0).rgb);m1+=s;m2+=s*s;if(i*j==0){mn=min(mn,s);mx=max(mx,s);float z=texelFetch(dp,p,0).r;if(z<db){db=z;bo=o;}}}
+m1/=9.;m2=sqrt(max(m2/9.-m1*m1,0.));float a_=texelFetch(sc,clamp(c+bo,ivec2(0),hi),0).a;vec2 ud=(vec2(c+bo)+.5-jt)/sz;float l=lin(db);vec3 P=cw+cr*vec3((ud*2.-1.)*cp.zw*l,-l);
+bool he=a_>.4&&a_<.6;if(he||hp3.w>0.&&distance(P,hp3.xyz)<hp3.w)P=(hm*vec4(P,1.)).xyz;
+vec4 h=pv*vec4(P,1.);vec2 mv=h.xy/h.w*.5+.5-ud;float sp=length(mv*os),gm=mix(1.7,1.05,clamp(sp*.06,0.,1.));
+o0=vec4(mv,max(min(.16,sp*.006),a_>.6&&a_<.9?.34:he?(abs(texelFetch(sc,c,0).a-a_)>.1||mx.x-mn.x>.18?.38:.12):0.),h.w>0.?1.:0.);o1=vec4(max(m1-m2*gm,mn),1.);o2=vec4(min(m1+m2*gm,mx),1.);}`,TU,{glslVersion:T.GLSL3});
+// 2-ci addım, tam ekran ölçüsündə: yeni nöqtələr yığılmış şəklə qatılır
+const mTA=mk(`uniform sampler2D t,hs,vt,lt,ht;uniform vec2 sz,os,jt;uniform float rst;varying vec2 u;
+vec3 Y(vec3 c){return vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));}vec3 IY(vec3 c){float a=c.x-c.z;return vec3(a+c.y,c.x+c.z,a-c.y);}
+void main(){vec2 q=u*sz+jt,cf=floor(q),f=q-cf-.5,s_=vec2(f.x<0.?-1.:1.,f.y<0.?-1.:1.),af=abs(f),b=1.-af;ivec2 hi=ivec2(sz)-1,c=clamp(ivec2(cf),ivec2(0),hi),n=clamp(c+ivec2(s_),ivec2(0),hi);
+vec4 w=exp(-1.9*vec4(dot(af,af),b.x*b.x+af.y*af.y,af.x*af.x+b.y*b.y,dot(b,b)));
+vec3 col=Y((texelFetch(t,c,0).rgb*w.x+texelFetch(t,ivec2(n.x,c.y),0).rgb*w.y+texelFetch(t,ivec2(c.x,n.y),0).rgb*w.z+texelFetch(t,n,0).rgb*w.w)/(w.x+w.y+w.z+w.w)),o=col;
+vec4 v=texelFetch(vt,c,0);vec2 fd=f*os/sz,uh=u+v.xy;float a=max(mix(.045,.17,exp(-dot(fd,fd)*2.2)),v.z);
+if(rst<.5&&v.w>.5&&uh.x>0.&&uh.x<1.&&uh.y>0.&&uh.y<1.){vec2 tp=1./os,p=uh*os,g=floor(p-.5)+.5,r=p-g,w0=r*(-.5+r*(1.-.5*r)),w1=1.+r*r*(-2.5+1.5*r),w2=r*(.5+r*(2.-1.5*r)),w3=r*r*(-.5+.5*r),wm=w1+w2,t0=(g-1.)*tp,t3=(g+2.)*tp,tm_=(g+w2/wm)*tp;
+float ka=wm.x*w0.y,kb=w0.x*wm.y,km=wm.x*wm.y,kd=w3.x*wm.y,ke=wm.x*w3.y;vec3 H=Y((texture2D(hs,tm_).rgb*km+texture2D(hs,vec2(tm_.x,t0.y)).rgb*ka+texture2D(hs,vec2(t0.x,tm_.y)).rgb*kb+texture2D(hs,vec2(t3.x,tm_.y)).rgb*kd+texture2D(hs,vec2(tm_.x,t3.y)).rgb*ke)/(km+ka+kb+kd+ke));
+bool nn_=sz.x>=os.x*.99;vec3 lo=min(nn_?texelFetch(lt,c,0).rgb:texture2D(lt,q/sz).rgb,col),up=max(nn_?texelFetch(ht,c,0).rgb:texture2D(ht,q/sz).rgb,col),e=.5*(up-lo)+1e-4,ce=.5*(up+lo),d=H-ce,q3=abs(d/e);float mq=max(q3.x,max(q3.y,q3.z));if(mq>1.)H=ce+d/mq;a=max(a,.42*smoothstep(.12,.7,(col.x-H.x)/(col.x+.15)));o=mix(H,col,a);}
+gl_FragColor=vec4(max(IY(o),0.),1.);}`,TU);
+// 3-cü addım: ekrana kəskin çıxış (1:1)
+const mSh=mk(`uniform sampler2D t;uniform float shp,tm;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){ivec2 c=ivec2(gl_FragCoord.xy),hi=textureSize(t,0)-1;vec3 m=texelFetch(t,c,0).rgb,a=texelFetch(t,ivec2(c.x,max(c.y-1,0)),0).rgb,b=texelFetch(t,ivec2(max(c.x-1,0),c.y),0).rgb,d=texelFetch(t,ivec2(min(c.x+1,hi.x),c.y),0).rgb,e=texelFetch(t,ivec2(c.x,min(c.y+1,hi.y)),0).rgb,o=m+(m*4.-a-b-d-e)*.25*shp;o=clamp(o,min(m,min(min(a,b),min(d,e))),max(m,max(max(a,b),max(d,e))));gl_FragColor=vec4(o+(h(u*917.+tm)-.5)/170.,1.);}`,{t:U.t,shp:U.shp,tm:U.tm});
+// daxili ölçüdən ekrana: kənarları qoruyan kəskinləşdirmə
+const mUp=mk(`uniform sampler2D t;uniform vec2 px;uniform float shp,tm;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=u/px,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),wm=w1+w2,t0=(c-1.)*px,t3=(c+2.)*px,tm_=(c+w2/wm)*px;
+vec3 m=texture2D(t,tm_).rgb,a=texture2D(t,vec2(tm_.x,t0.y)).rgb,b=texture2D(t,vec2(t0.x,tm_.y)).rgb,d=texture2D(t,vec2(t3.x,tm_.y)).rgb,e=texture2D(t,vec2(tm_.x,t3.y)).rgb;float ka=wm.x*w0.y,kb=w0.x*wm.y,km=wm.x*wm.y,kd=w3.x*wm.y,ke=wm.x*w3.y;
+vec3 o=(m*km+a*ka+b*kb+d*kd+e*ke)/(km+ka+kb+kd+ke);o+=(m*4.-a-b-d-e)*.25*shp;o=clamp(o,min(m,min(min(a,b),min(d,e))),max(m,max(max(a,b),max(d,e))));gl_FragColor=vec4(o+(h(u*917.+tm)-.5)/170.,1.);}`,{t:U.t,px:U.px,shp:U.shp,tm:U.tm});
+let MV,hA,hB,jn=0,hr=1,J2=[0,0];const HAL=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},pvM=new T.Matrix4(),hM=new T.Matrix4(),hI=new T.Matrix4(),lp3=new T.Vector3(),lq3=new T.Quaternion();let lf3=0;
+let fin,rt,a1,b1,a2,b2,o1,o2,r1,r2,W=0,Hh=0,sw=0,sh=0,scale=1,slow=0,fast=0;const v2=new T.Vector2(),v3=new T.Vector3();
+// q: 2 = hamısı, 1 = AO-suz, 0 = yalnız duman və itiləmə
+const api={occ:0,eye:0,snap:0,on:true,ms:4,q:coarse?1:2,ok:ren.capabilities.isWebGL2&&(ren.extensions.has('EXT_color_buffer_float')||ren.extensions.has('EXT_color_buffer_half_float')),U,get scale(){return scale},set scale(v){scale=v;W=0}};
+const R=(w,h,o={})=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false,magFilter:T.LinearFilter,minFilter:T.LinearFilter,...o});
+function resize(w,h){W=w;Hh=h;for(const x of[fin,rt,a1,b1,a2,b2,o1,o2,r1,r2,hA,hB])x&&x.dispose();hA=R(w,h);hB=R(w,h);hr=1;jn=0;sw=Math.max(8,Math.round(w*scale));sh=Math.max(8,Math.round(h*scale));
+const dT=new T.DepthTexture(sw,sh);dT.type=T.UnsignedIntType;dT.format=T.DepthFormat;dT.minFilter=dT.magFilter=T.NearestFilter;rt=R(sw,sh,{depthBuffer:true,samples:api.ms,depthTexture:dT});
+const x=sw>>2,y=sh>>2;a1=R(x,y);b1=R(x,y);a2=R(x>>1,y>>1);b2=R(x>>1,y>>1);const B={type:T.UnsignedByteType};o1=R(sw>>1,sh>>1,B);o2=R(sw>>1,sh>>1,B);r1=R(x,y,B);r2=R(x,y,B);fin=R(sw,sh,B);MV&&MV.dispose();MV=new T.WebGLMultipleRenderTargets(sw,sh,3,{type:T.HalfFloatType,depthBuffer:false,magFilter:T.NearestFilter,minFilter:T.NearestFilter});for(const i of[1,2])MV.texture[i].magFilter=MV.texture[i].minFilter=T.LinearFilter;U.shp.value=scale<.99?.6:.55}
+const pass=(m,src,dst,pw,ph,dx,dy)=>{q.material=m;U.t.value=src.texture;U.px.value.set(1/pw,1/ph);U.dir.value.set(dx||0,dy||0);ren.setRenderTarget(dst);ren.render(sc,oc)};
+api.render=(scene,cam,o={})=>{const o_=o;ren.info.reset();if(!api.on||!api.ok){ren.setRenderTarget(null);ren.render(scene,cam);drawP(cam,null);return}
+ren.getDrawingBufferSize(v2);if(v2.x!=W||v2.y!=Hh)resize(v2.x,v2.y);
+// kadr yarım nöqtə daxilində sürüşdürülür (16 yer)
+cam.updateMatrixWorld();const E_=cam.projectionMatrix.elements,e8=E_[8],e9=E_[9],PU=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);{const n=1+jn++%16;J2=[HAL(n,2)-.5,HAL(n,3)-.5];E_[8]=e8-2*J2[0]/sw;E_[9]=e9-2*J2[1]/sh;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}
+ren.setRenderTarget(rt);ren.render(scene,cam);E_[8]=e8;E_[9]=e9;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+const ty=Math.tan(cam.fov*Math.PI/360);U.dp.value=rt.depthTexture;U.cp.value.set(cam.near,cam.far,ty*cam.aspect,ty);U.sv.value.copy(sunDir).transformDirection(cam.matrixWorldInverse);U.sw.value.copy(sunDir);U.cr.value.setFromMatrix4(cam.matrixWorld);U.cy.value=cam.position.y;U.cw.value.copy(cam.position);TRM.tick(Math.min(.1,Math.max(0,(o.t||0)-(api.lt||0))));U.tso.value=TRM.ok&&sunDir.y>.015?clamp((WS.si-.25)/2,0,1):0;U.cs.value=clamp(1-WS.sn*2.2,0,1)*clamp((WS.si-.6)/2.6,0,1)*.85;
+U.fc.value.copy(WS.hor).lerp(WS.top,.3*clamp(1-WS.sn*2,0,1));U.scl.value.copy(WS.sun).multiplyScalar(Math.min(1,WS.si/3));U.fk.value.x=clamp(WS.fog*(WS.sn>.3?1.15:.8),4e-5,4.5e-4);U.rp.value.set(1/sw,1/sh);LMP.tick(cam,U);
+v3.copy(cam.position).addScaledVector(sunDir,1000).project(cam);const vis=v3.z<1&&Math.abs(v3.x)<1.4&&Math.abs(v3.y)<1.4?clamp(1.4-Math.max(Math.abs(v3.x),Math.abs(v3.y)),0,1)*WS.vis*(1-.88*api.occ):0;{const o=WS.vis>.02?cloudSh(cam.position,sunDir,WS.cl,skyU.t.value):0,d=Math.min(.1,Math.max(0,(o_.t||0)-(api.lt||0))),b=v3.z<1?Math.max(0,1-Math.hypot(v3.x,v3.y)*.75):0;api.lt=o_.t||0;const e=d?1-Math.exp(-d*1.6):api.snap?1:0;api.occ+=(o-api.occ)*e;api.eye+=(b*WS.vis*(1-.7*api.occ)-api.eye)*(d?1-Math.exp(-d*2.2):api.snap?1:0)}U.sun.value.set(v3.x*.5+.5,v3.y*.5+.5,vis);
+const qa=api.q>1,qr=api.q>0&&vis>0;
+if(qa){pass(mAO,rt,o1,sw,sh);pass(mAB,o1,o2,o1.width,o1.height,1,0);pass(mAB,o2,o1,o1.width,o1.height,0,1)}
+if(qr){pass(mRay,rt,r1,sw,sh);pass(mBlur,r1,r2,r1.width,r1.height,1,0);pass(mBlur,r2,r1,r1.width,r1.height,0,1)}
+pass(mDown,rt,a1,sw,sh);pass(mBlur,a1,b1,a1.width,a1.height,1,0);pass(mBlur,b1,a1,a1.width,a1.height,0,1);
+pass(mBlur,a1,b2,a1.width,a1.height,2,0);pass(mBlur,b2,a2,a2.width,a2.height,0,1);pass(mBlur,a2,b2,a2.width,a2.height,1.5,0);pass(mBlur,b2,a2,a2.width,a2.height,0,1.5);
+U.t.value=rt.texture;U.b1.value=a1.texture;U.b2.value=a2.texture;U.ao.value=o1.texture;U.ry.value=r1.texture;U.qa.value=qa?1:0;U.qr.value=qr?1:0;U.ex.value=ren.toneMappingExposure*(1-.2*api.eye);U.sp.value=o.sp||0;U.tm.value=(o.t||0)%10;U.red.value=o.red||0;U.cold.value=o.cold||0;U.ko.value=o.ko||0;q.material=mOut;ren.setRenderTarget(fin);ren.render(sc,oc);
+{const j=lp3.distanceTo(cam.position)>4||Math.abs(lq3.dot(cam.quaternion))<.95||Math.abs(lf3-cam.fov)>6;lp3.copy(cam.position);lq3.copy(cam.quaternion);lf3=cam.fov;TU.t.value=fin.texture;TU.hs.value=hA.texture;TU.sc.value=rt.texture;TU.sz.value.set(sw,sh);TU.os.value.set(W,Hh);TU.jt.value.set(J2[0],J2[1]);TU.pv.value.copy(hr?PU:pvM);if(api.hero){hI.copy(api.hero.matrixWorld).invert();TU.hm.value.multiplyMatrices(hM,hI);hM.copy(api.hero.matrixWorld);TU.hp3.value.set(api.hero.position.x,api.hero.position.y+1,api.hero.position.z,api.hrad||0)}TU.rst.value=hr||j?1:0;hr=0;pvM.copy(PU);q.material=mMV;ren.setRenderTarget(MV);ren.render(sc,oc);TU.vt.value=MV.texture[0];TU.lt.value=MV.texture[1];TU.ht.value=MV.texture[2];q.material=mTA;ren.setRenderTarget(hB);ren.render(sc,oc);const x=hA;hA=hB;hB=x}
+pass(mSh,hA,null,W,Hh);drawP(cam,U)};api.cut=()=>{hr=1};
+// kadr yavaşdırsa əvvəl AO-nu söndürür, sonra daxili təsvir ölçüsünü azaldır; sürətlidirsə qaytarır
+api._=()=>({o1,r1,rt,fin,hA});
+// [təsvir ölçüsü, MSAA, son emal, lampa sayı]
+const TR_=[[9,0,2,14,1],[1.1,0,2,14,1],[.95,0,2,12,1],[.85,0,2,10,1],[.8,0,1,8,1],[.74,0,1,6,1],[.68,0,1,5,1],[.62,0,0,4,0],[.55,0,0,3,0]],GFX={low:[6,6,1e9],mid:[3,3,1e9],high:[0,0,1e9]};let gfx='high';const QK='sahdag3dq26',gl=ren.getContext(),X=api.ok&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+const PR0=ren.getPixelRatio();let tr=0,gt=0,av=1/60,hot=0,cool=0,bad=99,hold=0,qy=[],qn=0;
+const setT=(n,sv=1)=>{tr=clamp(n,GFX[gfx][0],Math.max(GFX[gfx][1],api.any||0));const t=TR_[tr];api.ms=t[1];api.q=coarse?Math.min(1,t[2]):t[2];api.nl=Math.min(NLM,t[3]);{const r=t[4]||coarse?PR0:Math.min(PR0,1);if(ren.getPixelRatio()!=r)ren.setPixelRatio(r);api.scale=Math.min(1,t[0]*(coarse?PR0*.8:1)/r)}api.lod=tr<4?1:tr<5?1.25:tr<6?1.6:tr<7?2:2.4;{const z=coarse?1024:tr<4?2048:tr<5?1536:1024,s=sun.shadow,c=s.camera,e=tr<5?30:26;if(c.right!=e){c.left=c.bottom=-e;c.right=c.top=e;c.updateProjectionMatrix()}if(s.mapSize.x!=z){s.mapSize.setScalar(z);if(s.map){s.map.dispose();s.map=null}}}hold=1.2;hot=cool=0;gt=0;if(sv)try{localStorage.setItem(QK,tr+'')}catch(e){}};
+{let s=null;try{s=localStorage.getItem(QK)}catch(e){}if(s==null){let r='';try{const e=gl.getExtension('WEBGL_debug_renderer_info');r=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):''}catch(e){}s=coarse?3:/Intel|UHD|Iris|Radeon\(TM\) Graphics|SwiftShader|Basic/i.test(r)?6:1}setT(+s||0,0)}
+const rn_=api.render;api.render=(a,b,c)=>{let q=null;if(X&&!api.nq&&qy.length<4&&(qn++&3)==0){q=gl.createQuery();gl.beginQuery(X.TIME_ELAPSED_EXT,q)}rn_(a,b,c);if(q){gl.endQuery(X.TIME_ELAPSED_EXT);qy.push(q)}};
+api.setT=setT;api.setG=k=>{gfx=GFX[k]?k:'high';bad=99;setT(GFX[gfx][0],0)};Object.defineProperties(api,{tr:{get:()=>tr},gt:{get:()=>gt},av:{get:()=>av}});
+api.adapt=dt=>{while(qy.length&&gl.getQueryParameter(qy[0],gl.QUERY_RESULT_AVAILABLE)){const q=qy.shift(),v=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q);if(!gl.getParameter(X.GPU_DISJOINT_EXT)&&v>0&&hold<.9)gt=gt?gt+(Math.min(v,80)-gt)*.18:v}
+if(document.hidden||dt>.2)return;if((hold-=dt)>0)return;av+=(dt-av)*.05;const g=X?gt:av*1000*.82;if(!g)return;
+const L_=GFX[gfx][2];if(g>L_){cool=0;hot+=dt;if(hot>.7&&tr<GFX[gfx][1]){bad=tr;setT(tr+(g>L_*1.9?3:g>L_*1.35?2:1))}}else{hot=Math.max(0,hot-dt);if(tr>GFX[gfx][0]){const k=Math.min(1.6,TR_[tr-1][0]/TR_[tr][0]);if(g*k*k*1.12<L_*.84&&av<L_*.0013&&(tr-1!=bad||cool>40)){cool+=dt;if(cool>(tr-1==bad?60:7))setT(tr-1)}else cool=tr-1==bad?cool+dt:0}}};
+ren.info.autoReset=false;return api})();
