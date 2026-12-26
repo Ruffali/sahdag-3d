@@ -1,12 +1,35 @@
 // Son emal. Səhnə HDR toxumaya dərinliklə birlikdə çəkilir; sonra:
 // künclərdə kölgələnmə (AO), günəşə doğru yaxın kölgələr, günəş şüaları, hava dumanı (uzaq dağlar solğunlaşır),
 // yerdə bulud kölgələri, parıltı, linza ləkələri, sürət bulanıqlığı, itiləmə, rəng tonu, vinyet.
-const NLM=coarse?6:14;const FXP=(()=>{
+const NLM=coarse?6:14;
+// ---- Lampaların kölgəsi ----
+// Hər işıq ayrıca kölgə salır: oyunçuya ən çox işıq verən iki lampa, oyunçunun öz fənəri və ay. Bir işığın kölgəsinə o biri işıq düşür,
+// ona görə iki lampa arasında iki yarımşəffaf kölgə alınır, tam tünd yer yalnız ikisinin kəsişdiyi hissədir.
+const LSH=(()=>{const mk=(sz,n,f)=>{const l=new T.SpotLight(0xffffff,1,f,1),s=l.shadow;l.castShadow=true;s.mapSize.setScalar(sz);s.camera.near=n;s.bias=0;s.radius=1;return l},Z=coarse?512:1024,S=[mk(Z,.55,46),mk(Z,.55,46),mk(Z,.38,70)],sl=[{l:null,k:0},{l:null,k:0}],F=new T.Vector3(),D_=new T.Vector3(),A={S,sl,on:1,n:0};let lt=0,act=0;
+const same=(a,b)=>a===b||a&&b&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.z-b.z)<1.6;
+// oyunçudakı işıqlanma
+const irr=l=>{const x=l.x-F.x,y=l.y-F.y,z=l.z-F.z,d2=x*x+y*y+z*z;let c=1;if(l.d){const d=Math.sqrt(d2)||1;c=ss(-.1,.75,(-x*l.d[0]-y*l.d[1]-z*l.d[2])/d)+.03}return l.I*.052*c/(l.d?d2*.5+110:d2+9)};
+A.pick=(L,dt)=>{if(FXP.hero)F.copy(FXP.hero.position).y+=.8;const c=L.map(l=>[irr(l),l]).filter(q=>q[0]>.012).sort((a,b)=>b[0]-a[0]);const nw=c.slice(0,FXP.tr>5?1:2).map(q=>q[1]);
+for(const s of sl){const v=s.l&&c.find(q=>same(q[1],s.l));if(v)s.l=v[1];const ok=v&&(nw.some(l=>same(l,s.l))||v[0]>.72*(c[1]||c[0])[0]);if(ok&&FXP.tr<=(s==sl[1]?5:9))s.k=Math.min(1,s.k+dt*3.5);else{s.k=v?Math.max(0,s.k-dt*5):0;if(s.k<=0)s.l=nw.find(l=>!sl.some(o=>o.l&&same(o.l,l)))||null}}};
+A.pre=()=>{const n=LMP.on>.01&&A.on;act=n?1:0;A.moon=DT.el<=-3&&n?1:0;sun.shadow.bias=A.moon?2:-.0004;if(FARS.l)FARS.l.shadow.bias=A.moon?2:-.0009};
+const pt=(l,p,t,a)=>{l.position.copy(p);l.target.position.copy(t);l.angle=a;l.updateMatrixWorld();l.target.updateMatrixWorld()};
+const r1=ren.shadowMap.render;ren.shadowMap.render=function(L,sc,c){r1.call(this,L,sc,c);if(!act||sc!=scene||!FXP.hero)return;act=0;const h=LMP.head,G_=[];
+sl.forEach((s,i)=>{if(!s.l||s.k<=0)return;F.copy(FXP.hero.position).y+=.6;const p=D_.set(s.l.x,s.l.y,s.l.z),d=p.distanceTo(F);pt(S[i],p,F,clamp(Math.atan(12/Math.max(d,1)),.3,1.12));G_.push(S[i])});
+if(h.on){F.copy(h.p).add(h.d);pt(S[2],h.p,F,.86);G_.push(S[2])}
+if(!G_.length)return;const sv=[];F.copy(FXP.hero.position);for(const q of STAT)if(q.I.visible&&Math.hypot(q.c.x-F.x,q.c.z-F.z)-q.r>62){sv.push(q.I);q.I.visible=false}
+r1.call(this,G_,sc,c);for(const o of sv)o.visible=true;A.n++};
+A.post=U=>{const t=performance.now()/1000;A.dt=Math.min(.1,t-lt);lt=t;const on=LMP.on>.01&&A.on,k=U.lsk.value;for(let i=0;i<3;i++){const m=S[i].shadow.map;U['lsm'+i].value=m?m.texture:null;if(!m)continue;U.lsx.value[i].copy(S[i].shadow.matrix);const c=S[i].shadow.camera;U.lsn.value[i].set(c.near,c.far,.5/Math.tan(c.fov*Math.PI/360),i==2?.035:.16)}
+const ix=s=>{if(!s.l||!on)return-1;for(let i=0;i<NLM;i++){const p=U.lp.value[i];if(p.w<=0)break;if(Math.abs(p.x-s.l.x)+Math.abs(p.y-s.l.y)+Math.abs(p.z-s.l.z)<1.6)return i}return-1};
+U.lsi.value.set(ix(sl[0]),ix(sl[1]));k.set(S[0].shadow.map?sl[0].k:0,S[1].shadow.map?sl[1].k:0,on&&LMP.head.on&&S[2].shadow.map?1:0);
+const a=sun.shadow.map,b=FARS.l&&FARS.l.shadow.map;U.msm0.value=a?a.texture:null;U.msm1.value=b?b.texture:a?a.texture:null;U.msx.value[0].copy(sun.shadow.matrix);U.msx.value[1].copy((FARS.l||sun).shadow.matrix);U.msk.value=A.moon&&a?1:0;
+U.msa.value.set(WS.hs.r,WS.hs.g,WS.hs.b).multiplyScalar(WS.hi);U.msd.value.set(WS.sun.r,WS.sun.g,WS.sun.b).multiplyScalar(WS.si)};
+return A})();
+const FXP=(()=>{
 const q=new T.Mesh(new T.PlaneGeometry(2,2)),sc=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1);sc.add(q);q.frustumCulled=false;
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const mk=(fs,un,x)=>new T.ShaderMaterial({...x,vertexShader:VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false});
 const U={t:{value:null},b1:{value:null},b2:{value:null},ex:{value:1},sp:{value:0},px:{value:new T.Vector2()},tm:{value:0},red:{value:0},cold:{value:0},ko:{value:0},dir:{value:new T.Vector2(1,0)},sun:{value:new T.Vector3(.5,.5,0)},
-dp:{value:null},ao:{value:null},ry:{value:null},cp:{value:new T.Vector4(.4,42000,1,1)},sv:{value:new T.Vector3(0,1,0)},sw:{value:new T.Vector3(0,1,0)},cr:{value:new T.Matrix3()},cy:{value:1500},fc:{value:new T.Color(1,1,1)},scl:{value:new T.Color(1,1,1)},fk:{value:new T.Vector3(0,1/700,1400)},qa:{value:0},qr:{value:0},rp:{value:new T.Vector2()},shp:{value:.45},nt:{value:NT},cw:{value:new T.Vector3()},cl_:skyU.cl,ct:skyU.t,cs:{value:0},s0:TRM.s0,s1:TRM.s1,smk:TRM.mk,tso:{value:0},ln:{value:0},lp:{value:Array.from({length:NLM},()=>new T.Vector4(0,-9e3,0,0))},ld:{value:Array.from({length:NLM},()=>new T.Vector4())},lc:{value:Array.from({length:NLM},()=>new T.Vector3())},hp:{value:new T.Vector4()},hd:{value:new T.Vector3(0,0,-1)},am:{value:new T.Vector3(1,1,1)},hz:{value:0},gn:{value:0}};
+dp:{value:null},ao:{value:null},ry:{value:null},cp:{value:new T.Vector4(.4,42000,1,1)},sv:{value:new T.Vector3(0,1,0)},sw:{value:new T.Vector3(0,1,0)},cr:{value:new T.Matrix3()},cy:{value:1500},fc:{value:new T.Color(1,1,1)},scl:{value:new T.Color(1,1,1)},fk:{value:new T.Vector3(0,1/700,1400)},qa:{value:0},qr:{value:0},rp:{value:new T.Vector2()},shp:{value:.45},nt:{value:NT},cw:{value:new T.Vector3()},cl_:skyU.cl,ct:skyU.t,cs:{value:0},s0:TRM.s0,s1:TRM.s1,smk:TRM.mk,tso:{value:0},ln:{value:0},lp:{value:Array.from({length:NLM},()=>new T.Vector4(0,-9e3,0,0))},ld:{value:Array.from({length:NLM},()=>new T.Vector4())},lc:{value:Array.from({length:NLM},()=>new T.Vector3())},hp:{value:new T.Vector4()},hd:{value:new T.Vector3(0,0,-1)},am:{value:new T.Vector3(1,1,1)},hz:{value:0},lsm0:{value:null},lsm1:{value:null},lsm2:{value:null},msm0:{value:null},msm1:{value:null},lsx:{value:[0,1,2].map(()=>new T.Matrix4())},lsn:{value:[0,1,2].map(()=>new T.Vector4(.5,60,1,0))},lsi:{value:new T.Vector2(-1,-1)},lsk:{value:new T.Vector3()},msx:{value:[0,1].map(()=>new T.Matrix4())},msk:{value:0},msa:{value:new T.Vector3(1,1,1)},msd:{value:new T.Vector3()},gn:{value:0}};
 // dərinlikdən məsafə və kamera fəzasında nöqtə
 const DG=`uniform highp sampler2D dp;uniform vec4 cp;float lin(float d){return 2.*cp.x*cp.y/(cp.y+cp.x-(d*2.-1.)*(cp.y-cp.x));}vec3 vp(vec2 p,float l){return vec3((p*2.-1.)*cp.zw*l,-l);}float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 `;
@@ -30,7 +53,14 @@ const mAB=mk(DG+`uniform sampler2D t;uniform vec2 px,dir;varying vec2 u;void mai
 // Günəş şüaları: nöqtədən günəşə gedən xətt üzrə səmanın nə qədəri açıqdır
 const mRay=mk(DG+`uniform vec3 sun;varying vec2 u;void main(){if(sun.z<=0.){gl_FragColor=vec4(0.);return;}vec2 dl=sun.xy-u;float j=ign(gl_FragCoord.xy),acc=0.;for(int i=0;i<28;i++){vec2 s=u+dl*(float(i)+j)/28.;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.){acc+=.55;continue;}acc+=step(.99999,texture2D(dp,s).r);}
 acc/=28.;vec2 e=dl;e.x*=cp.z/cp.w;gl_FragColor=vec4(vec3(acc*acc*exp(-dot(e,e)*2.4)*sun.z),1.);}`,{dp:U.dp,cp:U.cp,sun:U.sun});
-const mOut=mk(DG+CLD+`uniform sampler2D t,b1,b2,ao,ry,nt,s0,s1;uniform float smk,tso;uniform float ex,sp,tm,red,cold,ko,cy,qa,qr,shp,cl_,ct,cs;uniform vec3 sun,fc,scl,sw,fk,cw;uniform mat3 cr;uniform vec2 rp;uniform float ln,hz;uniform vec4 lp[${NLM}],ld[${NLM}],hp;uniform vec3 lc[${NLM}],hd,am;varying vec2 u;
+const mOut=mk(DG+CLD+`uniform sampler2D t,b1,b2,ao,ry,nt,s0,s1;uniform float smk,tso;uniform float ex,sp,tm,red,cold,ko,cy,qa,qr,shp,cl_,ct,cs;uniform vec3 sun,fc,scl,sw,fk,cw;uniform mat3 cr;uniform vec2 rp;uniform float ln,hz;uniform vec4 lp[${NLM}],ld[${NLM}],hp;uniform vec3 lc[${NLM}],hd,am;uniform sampler2D lsm0,lsm1,lsm2,msm0,msm1;uniform mat4 lsx[3],msx[2];uniform vec4 lsn[3];uniform vec2 lsi;uniform float msk;uniform vec3 lsk,msa,msd;varying vec2 u;
+float upk(vec4 v){return dot(v,vec4(5.93718141e-8,1.51991844e-5,.00389099121,.99609375));}
+vec2 vog(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.39996+a;return vec2(cos(t),sin(t))*r;}
+// lampanın kölgəsi: əvvəl maneə axtarılır, sonra kənar maneədən uzaqlaşdıqca yumşalır (q: yaxın, uzaq, miqyas, lampanın ölçüsü)
+float lsh(sampler2D m,mat4 M,vec4 q,vec3 P,vec3 N,float a){vec4 h=M*vec4(P+N*.035,1.);if(h.w<=0.)return 1.;vec3 p=h.xyz/h.w;float e=max(abs(p.x-.5),abs(p.y-.5));if(e>.495||p.z>1.)return 1.;
+float d=h.w,k=q.x*q.y,g=q.y-q.x,bs=.03+d*.006,rb=clamp(q.w*q.z*.6/d,.0015,.03),b=0.,n=0.;for(int i=0;i<7;i++){float z=k/(q.y-upk(texture2D(m,p.xy+vog(i,7.,a)*rb))*g);if(z<d-bs){b+=z;n+=1.;}}if(n<.5)return 1.;b/=n;
+float r=clamp(q.w*(d-b)/b*q.z/d,.0009,.024),s=0.;for(int i=0;i<10;i++){float z=k/(q.y-upk(texture2D(m,p.xy+vog(i,10.,a+1.7)*r))*g);s+=step(d-bs,z);}return mix(s/10.,1.,smoothstep(.40,.49,e));}
+float msh(sampler2D m,mat4 M,vec3 P,float a,float r,float bs,out float e){vec3 p=(M*vec4(P,1.)).xyz;e=max(abs(p.x-.5),abs(p.y-.5));if(e>.495||p.z>1.)return 1.;float s=0.;for(int i=0;i<8;i++)s+=step(p.z-bs,upk(texture2D(m,p.xy+vog(i,8.,a)*r)));return s/8.;}
 vec3 fit(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
 vec3 aces(vec3 c){const mat3 A=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);const mat3 B=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);return clamp(B*fit(A*(c/.6)),0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -39,14 +69,17 @@ void main(){vec2 d=u-.5;float r=dot(d,d);vec3 c=texture2D(t,u).rgb;
 // itiləmə: qonşu nöqtələrlə fərqi gücləndirir, amma onların hüdudundan çıxmır
 if(false){vec3 n1=texture2D(t,u+vec2(rp.x,0.)).rgb,n2=texture2D(t,u-vec2(rp.x,0.)).rgb,n3=texture2D(t,u+vec2(0.,rp.y)).rgb,n4=texture2D(t,u-vec2(0.,rp.y)).rgb;vec3 mn=min(c,min(min(n1,n2),min(n3,n4))),mx=max(c,max(max(n1,n2),max(n3,n4)));c=clamp(c+(c-(n1+n2+n3+n4)*.25)*shp,mn,mx);}
 float dz=texture2D(dp,u).r;
-if(qa>.5){vec2 a=texture2D(ao,u).rg;c*=mix(1.,a.r,.9)*(1.-a.g*.3);}
+if(qa>.5){vec2 a=texture2D(ao,u).rg;c*=mix(1.,a.r,.9)*(1.-a.g*.3*(1.-min(1.,ln*3.)));}
 // hava dumanı: hündürlüklə seyrəlir, günəş tərəfdə isti rəng alır
 if(dz<.99999){vec3 vr=vec3((u*2.-1.)*cp.zw,-1.);float ds=dz>.02?lin(dz)*length(vr):0.;vec3 rd=normalize(cr*vr);
-if(ln>.01){vec3 P=cw+rd*ds,al_=min(c/am,vec3(1.15)),E=vec3(0.),hz_=vec3(0.);vec3 nx=dFdx(P),ny=dFdy(P),N=cross(nx,ny);float nl_=length(N);N=nl_>1e-9?N/nl_:vec3(0.,1.,0.);if(dot(N,rd)>0.)N=-N;N=normalize(mix(N,vec3(0.,1.,0.),smoothstep(60.,220.,ds)));
+if(ln>.01){vec3 P=cw+rd*ds,al_=min(c/am,vec3(1.15)),E=vec3(0.),hz_=vec3(0.);vec3 nx=dFdx(P),ny=dFdy(P),N=cross(nx,ny);float nl_=length(N);N=nl_>1e-9?N/nl_:vec3(0.,1.,0.);if(dot(N,rd)>0.)N=-N;N=normalize(mix(N,vec3(0.,1.,0.),smoothstep(60.,220.,ds)));float ja=ign(gl_FragCoord.xy+floor(fract(tm*7.13)*61.))*6.2832;
 for(int i=0;i<${NLM};i++){vec4 L=lp[i];if(L.w<=0.)break;vec3 v=L.xyz-P;float d2=dot(v,v),id=inversesqrt(d2+.02);vec3 lv=v*id;float cn=ld[i].w>.5?smoothstep(-.1,.75,dot(-lv,ld[i].xyz))*1.+.05:1.;
-if(dz>.02)E+=lc[i]*L.w*cn*(max(dot(N,lv),0.)*.85+.15)/(ld[i].w>.5?d2*.5+110.:d2+9.);
+float sh_=1.;if(dz>.02&&ds<130.){if(float(i)==lsi.x)sh_=mix(1.,lsh(lsm0,lsx[0],lsn[0],P,N,ja),lsk.x);else if(float(i)==lsi.y)sh_=mix(1.,lsh(lsm1,lsx[1],lsn[1],P,N,ja),lsk.y);}
+if(dz>.02)E+=lc[i]*L.w*cn*sh_*(max(dot(N,lv),0.)*.85+.15)/(ld[i].w>.5?d2*.5+110.:d2+9.);
 vec3 o=L.xyz-cw;float b=dot(o,rd),h=sqrt(max(dot(o,o)-b*b,.0))+.35;hz_+=lc[i]*min(L.w,7.)*(fa((ds-b)/h)+fa(b/h))/h*(ld[i].w>.5?.55:1.);}
-if(hp.w>0.){vec3 v=P-hp.xyz;float d=length(v);vec3 lv=v/max(d,.01);float a=dot(lv,hd),sp_=smoothstep(.70,.985,a)*.85+smoothstep(.93,.998,a)*1.1+smoothstep(.2,.9,a)*.2;if(dz<=.02)E+=vec3(.5,.52,.55)*hp.w;else E+=vec3(.93,.97,1.)*hp.w*sp_*(max(dot(N,-lv),0.)*.7+.3)*560./(d*d+300.)*smoothstep(.9,1.9,d)*exp(-d*.0065);}
+if(hp.w>0.){vec3 v=P-hp.xyz;float d=length(v);vec3 lv=v/max(d,.01);float a=dot(lv,hd),sp_=smoothstep(.70,.985,a)*.85+smoothstep(.93,.998,a)*1.1+smoothstep(.2,.9,a)*.2;if(dz<=.02)E+=vec3(.5,.52,.55)*hp.w;else E+=vec3(.93,.97,1.)*hp.w*sp_*(lsk.z>0.&&d<68.&&sp_>.001?mix(1.,lsh(lsm2,lsx[2],lsn[2],P,N,ja),lsk.z):1.)*(max(dot(N,-lv),0.)*.7+.3)*560./(d*d+300.)*smoothstep(.9,1.9,d)*exp(-d*.0065);}
+// ayın kölgəsi yalnız ay işığını azaldır, lampanın işığına toxunmur
+if(msk>.01&&dz>.02){float e0,e1,s=msh(msm0,msx[0],P+N*.05,ja,.0011,.0004,e0),w=smoothstep(.42,.49,e0);if(w>0.)s=mix(s,msh(msm1,msx[1],P+N*.5,ja,.0007,.0009,e1),w);c*=mix(vec3(1.),msa/(msa+msd*max(dot(N,sw),0.)),(1.-s)*msk);}
 c+=al_*E*ln+hz_*hz*ln;}
 // buludun kölgəsi: nöqtədən günəşə gedən xətt bulud təbəqəsini harada kəsir
 if(tso>.01&&dz>.02){vec3 P=cw+rd*ds;vec2 a=(P.xz+vec2(${OX.toFixed(3)},${OZ.toFixed(3)}))/vec2(${(2*OX).toFixed(3)},${(2*OZ).toFixed(3)}),b=min(a,1.-a);float e=clamp(min(b.x,b.y)*20.,0.,1.);if(e>0.){float s=1.-mix(texture2D(s0,a).r,texture2D(s1,a).r,smk);c*=mix(vec3(1.),vec3(.45,.49,.57),s*e*tso*smoothstep(.1,.85,dot(c,vec3(.3,.5,.2))));}}
@@ -103,7 +136,7 @@ api.render=(scene,cam,o={})=>{const o_=o;ren.info.reset();if(!api.on||!api.ok){r
 ren.getDrawingBufferSize(v2);if(v2.x!=W||v2.y!=Hh)resize(v2.x,v2.y);
 // kadr yarım nöqtə daxilində sürüşdürülür (16 yer)
 cam.updateMatrixWorld();const E_=cam.projectionMatrix.elements,e8=E_[8],e9=E_[9],PU=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);{const n=1+jn++%16;J2=[HAL(n,2)-.5,HAL(n,3)-.5];E_[8]=e8-2*J2[0]/sw;E_[9]=e9-2*J2[1]/sh;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}
-ren.setRenderTarget(rt);ren.render(scene,cam);E_[8]=e8;E_[9]=e9;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+ren.setRenderTarget(rt);LSH.pre();ren.render(scene,cam);LSH.post(U);E_[8]=e8;E_[9]=e9;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 const ty=Math.tan(cam.fov*Math.PI/360);U.dp.value=rt.depthTexture;U.cp.value.set(cam.near,cam.far,ty*cam.aspect,ty);U.sv.value.copy(sunDir).transformDirection(cam.matrixWorldInverse);U.sw.value.copy(sunDir);U.cr.value.setFromMatrix4(cam.matrixWorld);U.cy.value=cam.position.y;U.cw.value.copy(cam.position);TRM.tick(Math.min(.1,Math.max(0,(o.t||0)-(api.lt||0))));U.tso.value=TRM.ok&&sunDir.y>.015?clamp((WS.si-.25)/2,0,1):0;U.cs.value=clamp(1-WS.sn*2.2,0,1)*clamp((WS.si-.6)/2.6,0,1)*.85;
 U.fc.value.copy(WS.hor).lerp(WS.top,.3*clamp(1-WS.sn*2,0,1));U.scl.value.copy(WS.sun).multiplyScalar(Math.min(1,WS.si/3));U.fk.value.x=clamp(WS.fog*(WS.sn>.3?1.15:.8),4e-5,4.5e-4);U.rp.value.set(1/sw,1/sh);LMP.tick(cam,U);
 v3.copy(cam.position).addScaledVector(sunDir,1000).project(cam);const vis=v3.z<1&&Math.abs(v3.x)<1.4&&Math.abs(v3.y)<1.4?clamp(1.4-Math.max(Math.abs(v3.x),Math.abs(v3.y)),0,1)*WS.vis*(1-.88*api.occ):0;{const o=WS.vis>.02?cloudSh(cam.position,sunDir,WS.cl,skyU.t.value):0,d=Math.min(.1,Math.max(0,(o_.t||0)-(api.lt||0))),b=v3.z<1?Math.max(0,1-Math.hypot(v3.x,v3.y)*.75):0;api.lt=o_.t||0;const e=d?1-Math.exp(-d*1.6):api.snap?1:0;api.occ+=(o-api.occ)*e;api.eye+=(b*WS.vis*(1-.7*api.occ)-api.eye)*(d?1-Math.exp(-d*2.2):api.snap?1:0)}U.sun.value.set(v3.x*.5+.5,v3.y*.5+.5,vis);

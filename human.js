@@ -93,7 +93,11 @@ else if(ga>0.){vec3 gc=vec3(.022,.024,.028);
 #ifdef HERO
 gc=cGl;
 #endif
-diffuseColor.rgb=gc*clamp(lu*4.,.6,1.6)*(ga<.02*bs?1.7:1.);}
+diffuseColor.rgb=gc*clamp(lu*4.,.6,1.6)*(ga<.02*bs?1.7:1.);
+#ifdef HERO
+if(cGl.r<-.5)diffuseColor.rgb=tx*1.2;
+#endif
+}
 else if(jk||vR>2.5&&vR<3.5){float sh=clamp(pow(lu/lm.x,.55),.45,1.5);float yo=smoothstep(yk,yk+.004*bs,vBp.y+abs(vBp.x)*.12);vec3 c=mix(vA.rgb,vC.rgb,yo);c*=1.-.75*(1.-smoothstep(.003,.006,abs(vBp.x)))*step(0.,vBp.z);c*=1.-.35*(1.-smoothstep(.002,.006,abs(vBp.y+abs(vBp.x)*.12-yk)));c*=1.-.4*(1.-smoothstep(.003,.008,abs(vBp.y-hm-.035*bs)));if(vR<2.5&&mod(floor(vC.w/8.),2.)>.5&&vBp.y>1.02*bs){float sx=abs(abs(vBp.x)-.1*bs+.02*bs*smoothstep(1.3*bs,1.05*bs,vBp.y));c=mix(c,vec3(.018,.02,.026),1.-smoothstep(.015*bs,.019*bs,sx));}if(vR<2.5&&vBp.z>0.){if(abs(vBp.x-.088*bs)<.024*bs&&abs(vBp.y-yk+.085*bs)<.0075*bs)c=mix(c,vec3(.9),.85);float pz=abs((vBp.y-hm-.125*bs)-(abs(vBp.x)-.11*bs)*.8);if(abs(abs(vBp.x)-.115*bs)<.038*bs)c*=1.-.6*(1.-smoothstep(.0018,.0042,pz));}if(vR>2.5&&ga>-.045*bs)c*=.5+.5*smoothstep(-.012*bs,-.045*bs,ga)*0.+.12;diffuseColor.rgb=c*sh;}
 else if(vR<2.5){float sh=clamp(pow(lu/lm.y,.5),.5,1.4),yy=vBp.y/bs;vec3 c=vB.rgb;c*=1.-.3*(1.-smoothstep(.0018,.0045,abs(yy-.585)))-.3*(1.-smoothstep(.0018,.0045,abs(yy-.41)));c*=mix(.62,1.,smoothstep(.2,.215,yy));diffuseColor.rgb=max(c,vec3(.024,.026,.031))*sh;}
 else if(vR<4.5||vR>5.5&&vR<6.5)diffuseColor.rgb=vCo;
@@ -206,4 +210,4 @@ const ANI={};for(const[k,cap]of[['bird',7]]){const h=P.a[k],A={animal:1,d:dec(h)
 const row=(r,ang,rt=[0,0,0,0])=>{const M=[],go=b=>{if(M[b])return M[b];const p=A.bp[b],a=ang[A.b[b]]||[0,0,0],m=new T.Matrix4().makeTranslation(p.x,p.y,p.z).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(...a))).multiply(new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z));return M[b]=A.par[b]<0?new T.Matrix4().makeRotationY(PI).multiply(new T.Matrix4().makeTranslation(rt[0],rt[1],rt[2])).multiply(m):go(A.par[b]).clone().multiply(m)};for(let b=0;b<N;b++){const e=go(b).elements,k=(r*W+b*3)*4;for(let i=0;i<3;i++)for(let c=0;c<4;c++)B[k+i*4+c]=e[c*4+i]}};
 const at=(u,v)=>[u,v],[m,d]=mat(A,pic(h.n),null,bt),g=build(A,0,at),F=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);g.setAttribute('iF',F);const M=new T.InstancedMesh(g,m,cap);M.customDepthMaterial=d;M.castShadow=true;M.receiveShadow=true;M.frustumCulled=false;M.count=0;scene.add(M);ANI[k]={A,M,F,row,done(){bt.needsUpdate=true},set(i,x,y,z,yaw,sc,a,b,w){M.setMatrixAt(i,mx(x,y,z,0,yaw,0,sc));F.array.set([a,b,w,0],i*4)},end(n){M.count=n;M.instanceMatrix.needsUpdate=F.needsUpdate=true}}}
 {const g=ANI.bird;for(let i=0;i<4;i++){const p=i/4*TAU,e=(1-Math.cos(p))/2,f=Math.sin(p)*.9;g.row(i,{Spine:[.75*e,0,0],Head:[.3*e,Math.sin(p)*.5,0],Tail:[-.1*e,0,0]});g.row(4+i,{L_UpperArm:[0,-.5,1.1+f],R_UpperArm:[0,.5,-1.1-f],L_Forearm:[0,-1.1,0],R_Forearm:[0,1.1,0],L_Hand:[0,-1.2,0],R_Hand:[0,1.2,0],L_Thigh:[.9,0,0],R_Thigh:[.9,0,0]})}g.done()}
-return{rowOf:(ai,n,i)=>BT.slice((ai*NR+ROWS[n]+i)*NB*12,(ai*NR+ROWS[n]+i+1)*NB*12),ok_:()=>baked,MOC,now:()=>performance.now()/1000,AV,I,LVN,live,LVD,WN,TKJ,role,flush,bake,doll,top,style,C,ANI,GM,roles,BT,ready:()=>pics.every(p=>p.image)}})();
+return{gear,rowOf:(ai,n,i)=>BT.slice((ai*NR+ROWS[n]+i)*NB*12,(ai*NR+ROWS[n]+i+1)*NB*12),ok_:()=>baked,MOC,now:()=>performance.now()/1000,AV,I,LVN,live,LVD,WN,TKJ,role,flush,bake,doll,top,style,C,ANI,GM,roles,BT,ready:()=>pics.every(p=>p.image)}})();
