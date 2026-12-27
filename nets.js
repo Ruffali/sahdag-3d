@@ -4,7 +4,7 @@ const OFF=15.6,ST=3,HT=1.7,CELL=260,GS=8,S=[],GR=new Map(),gk=(x,z)=>Math.floor(
 const seg2=(px,pz,a,b,c,d)=>{const vx=c-a,vz=d-b,q=vx*vx+vz*vz||1,t=clamp(((px-a)*vx+(pz-b)*vz)/q,0,1);return[Math.hypot(px-a-vx*t,pz-b-vz*t),t]};
 const ends=LF.flatMap(l=>[[...l.l.p[0],50],[...l.l.p.at(-1),56]]),drag=LF.filter(l=>l.t=='t'||l.t=='m');
 const plz=Object.values(PLACE).flatMap(p=>p.w.map(w=>[...w,58]));
-const PK=Object.keys(PI),free=(x,z,lt)=>dist(x,z)<13.3&&(!lt||PK.some(k=>near(PL[k],x,z).d<13.3))||ends.some(e=>Math.hypot(e[0]-x,e[1]-z)<e[2])||plz.some(e=>Math.hypot(e[0]-x,e[1]-z)<e[2])||HO.some(h=>Math.hypot(h.x-x,h.z-z)<h.r+4)||drag.some(l=>near(l.l,x,z).d<7);
+const PK=Object.keys(PI),YK=Object.keys(PL).filter(k=>k.startsWith('yol')),free=(x,z,lt)=>dist(x,z)<13.3&&(!lt||PK.some(k=>near(PL[k],x,z).d<13.3)||YK.some(k=>near(PL[k],x,z).d<8.8))||ends.some(e=>Math.hypot(e[0]-x,e[1]-z)<e[2])||plz.some(e=>Math.hypot(e[0]-x,e[1]-z)<e[2])||HO.some(h=>Math.hypot(h.x-x,h.z-z)<h.r+4)||drag.some(l=>near(l.l,x,z).d<7);
 const cellsOf=(a,b,c,d)=>{const o=new Set();for(let i=0;i<=2;i++)o.add(gk(lerp(a,c,i/2),lerp(b,d,i/2)));return o};
 const around=(x,z,r,f)=>{const n=Math.ceil(r/GS),cx=Math.floor(x/GS),cz=Math.floor(z/GS);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const c=GR.get((cx+i)+'_'+(cz+j));if(c)for(const s of c)if(f(s))return true}return false};
 // 1) panelləri düz
