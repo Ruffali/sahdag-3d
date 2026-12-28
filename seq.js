@@ -10,7 +10,7 @@ const WG={"data.js":56,"three":60,"world.js#1":17,"world.js#2":28,"world.js#6":3
 const L=[['data.js',0,'Dağın relyefi qurulur'],['three',0],['land.js',0],['furn_d.js',0],['world.js',1],['fx.js',1,'Traslar hamarlanır'],['nav.js',1],['nets.js',1],['tree_d.js',0,'Meşəyə qar yağır'],['env.js',1],['audio.js',0],['radio.js',0],['voice.js',0],['people.js',0,'Xizəkçilər yamaca çıxır'],['gear.js',0],['anim.js',0],['human.js',1],['moves.js',1],['game.js',1,'Kanatlar işə düşür']];
 Q.T3='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
 const add=(a,b)=>new Promise((ok,no)=>{const s=document.createElement('script');
-if(a){s.src=a;s.onload=()=>ok();s.onerror=()=>no(new Error('yüklənmədi: '+a));document.head.append(s)}
+if(a){let n=3;const go=()=>{const s=document.createElement('script');s.async=false;s.src=a;s.onload=()=>ok();s.onerror=()=>n--?setTimeout(go,700*(3-n)):no(new Error('yüklənmədi: '+a));document.head.append(s)};go()}
 else{s.textContent=b;document.head.append(s);s.remove();ok()}});
 let tot=0,ex=0;for(const k in WG)tot+=WG[k];
 // k: hissənin adı, t: ekrandakı yazı
