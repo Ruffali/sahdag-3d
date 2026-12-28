@@ -2,6 +2,7 @@
 <html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Şahdağ 3D xizək</title>
 <meta name="claude:search" content="Şahdağ kurortunun 3D xizək simulyatoru (ski game). Oyunçu Zirve Hotel-dən başlayır, kanat yoluna minir, trasları özü sürür və yol ayrıclarını öyrənir. Qar, çovğun, şaxta, külək və xizək səsi, xəritədə yer seçib yol çəkmək, oxlarla və oxsuz tapşırıqlar var.">
+<script>(()=>{const v='52';fetch('ver.txt',{cache:'no-store'}).then(r=>r.ok?r.text():v).then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>+v&&!sessionStorage.getItem('v'+t)){sessionStorage.setItem('v'+t,1);location.reload()}}).catch(()=>0)})()</script>
 <link rel="preload" as="image" href="tex/hero.webp" fetchpriority="high">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js">
 <link rel="preload" as="script" href="people.js">
@@ -283,7 +284,7 @@ body.rv>:not(canvas):not(#load){opacity:0!important}body.rv2>:not(canvas){transi
 #load.out{opacity:0;transition:opacity .7s .5s}
 .gk #opt{display:none!important}</style></head><body>
 <canvas id="c" aria-label="Şahdağın 3D mənzərəsi"></canvas><canvas id="lens"></canvas><canvas id="frost"></canvas><canvas id="gog" aria-hidden="true"></canvas><div id="fade"></div>
-<div id="load" role="progressbar" aria-label="Şahdağ 3D xizək yüklənir"><img id="ldi" src="tex/hero.webp" alt="" fetchpriority="high"><canvas id="ldc"></canvas><h1>Shahdag Mountain Resort, 3D xizək</h1><p id="lt" aria-live="polite">Şahdağda səhər açılır</p></div><script src="load.js"></script>
+<div id="load" role="progressbar" aria-label="Şahdağ 3D xizək yüklənir"><img id="ldi" src="tex/hero.webp" alt="" fetchpriority="high"><canvas id="ldc"></canvas><h1>Shahdag Mountain Resort, 3D xizək</h1><p id="lt" aria-live="polite">Şahdağda səhər açılır</p></div><script src="load.52.js"></script>
 <div id="menu" hidden><header><button id="mph">Radio<kbd>B</kbd></button><h1>Şahdağ 3D xizək</h1><p>Marşrutunuzu seçin və enişə başlayın.</p><p id="kn"></p><div id="kbw"><i id="kb"></i></div></header>
 <div class="seg" id="tabs"><button data-t="rd">Sürücü</button><button data-t="own">Öz marşrutum</button><button data-t="pre">Hazır marşrutlar</button></div><div id="list"></div>
 <div id="go"><p id="desc"></p><div class="seg" id="hlp"><button data-h="1">Oxlarla</button><button data-h="0">Oxlarsız</button></div><div id="opt"><p class="sgl">Vaxt</p><div class="seg" id="hrs"></div><p id="rwx" aria-live="polite" hidden></p><p class="sgl">Hava</p><div class="seg" id="wxs"></div><p class="sgl">Adam sayı</p><div class="seg" id="pps"></div><p class="sgl">Qrafika</p><div class="seg" id="gfx"></div></div>
@@ -299,5 +300,5 @@ body.rv>:not(canvas):not(#load){opacity:0!important}body.rv2>:not(canvas){transi
 <div id="mapv" hidden><div id="ml"><div id="mapw"><canvas id="mapc" width="1530" height="735"></canvas></div><div id="lg"></div></div><div class="p" id="mside"><div id="mh"><h2>Hədəf seçin</h2><button id="mx">Bağla<kbd>M</kbd></button><div class="seg" id="mvw"><button data-v="me">Marşrutum</button><button data-v="all">Kurort</button><button data-v="pz">Main Plaza</button></div></div><ol class="pl" id="mlist"></ol><p id="mapn"></p><button id="mcl">Marşrutu ləğv et</button><div id="places"></div></div></div>
 <div id="bk" hidden><div class="p" role="dialog" aria-modal="true" aria-label="Fənd kitabı"><header><h2>Fənd kitabı</h2><button id="bkx">Bağla<kbd>T</kbd></button></header><div id="bkt"></div><p id="bkh"></p><div id="bka"></div><ul id="bkl"></ul></div></div>
 <div id="dlg" hidden><div class="p" role="dialog" aria-modal="true"></div></div>
-<script src="seq.js"></script><script src="gar.js"></script>
+<link rel="preload" as="script" href="seq.52.js"><link rel="preload" as="script" href="gar.52.js"><script>(async()=>{for(const f of[...(window.LDR?[]:['load.52.js']),'seq.52.js','gar.52.js'])for(let n=0;;n++)try{await new Promise((o,e)=>{const s=document.createElement('script');s.src=f;s.onload=o;s.onerror=()=>{s.remove();e(new Error(f))};document.head.append(s)});break}catch(e){if(n>5)throw e;await new Promise(r=>setTimeout(r,400*(n+1)))}})()</script>
 </body></html>
