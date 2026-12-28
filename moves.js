@@ -1,4 +1,5 @@
-// Fənd cədvəli
+;
+//@@
 const {MV,MX,CAT,PZ,SNK}=(()=>{
 // ==== FƏND KİTABI: hər hərəkət bir sətirdir, mühərrik cədvəldən oxuyur ====
 const MV=[],MX={},mv_=(c,id,n,d,l,o={})=>{const m={c,id,n,d,l,...o};MV.push(m);MX[id]=m};

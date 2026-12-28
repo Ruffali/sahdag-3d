@@ -1,10 +1,6 @@
-// Son emal. Səhnə HDR toxumaya dərinliklə birlikdə çəkilir; sonra:
-// künclərdə kölgələnmə (AO), günəşə doğru yaxın kölgələr, günəş şüaları, hava dumanı (uzaq dağlar solğunlaşır),
-// yerdə bulud kölgələri, parıltı, linza ləkələri, sürət bulanıqlığı, itiləmə, rəng tonu, vinyet.
+;
+//@@
 const NLM=coarse?6:14;
-// ---- Lampaların kölgəsi ----
-// Hər işıq ayrıca kölgə salır: oyunçuya ən çox işıq verən iki lampa, oyunçunun öz fənəri və ay. Bir işığın kölgəsinə o biri işıq düşür,
-// ona görə iki lampa arasında iki yarımşəffaf kölgə alınır, tam tünd yer yalnız ikisinin kəsişdiyi hissədir.
 const LSH=(()=>{const mk=(sz,n,f)=>{const l=new T.SpotLight(0xffffff,1,f,1),s=l.shadow;l.castShadow=true;s.mapSize.setScalar(sz);s.camera.near=n;s.bias=0;s.radius=1;return l},Z=coarse?512:1024,S=[mk(Z,.55,46),mk(Z,.55,46),mk(Z,.38,70)],sl=[{l:null,k:0},{l:null,k:0}],F=new T.Vector3(),D_=new T.Vector3(),A={S,sl,on:1,n:0};let lt=0,act=0;
 const same=(a,b)=>a===b||a&&b&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.z-b.z)<1.6;
 // oyunçudakı işıqlanma
@@ -24,8 +20,6 @@ U.lsi.value.set(ix(sl[0]),ix(sl[1]));k.set(S[0].shadow.map?sl[0].k:0,S[1].shadow
 const a=sun.shadow.map,b=FARS.l&&FARS.l.shadow.map;U.msm0.value=a?a.texture:null;U.msm1.value=b?b.texture:a?a.texture:null;U.msx.value[0].copy(sun.shadow.matrix);U.msx.value[1].copy((FARS.l||sun).shadow.matrix);U.msk.value=A.moon&&a?1:0;
 U.msa.value.set(WS.hs.r,WS.hs.g,WS.hs.b).multiplyScalar(WS.hi);U.msd.value.set(WS.sun.r,WS.sun.g,WS.sun.b).multiplyScalar(WS.si)};
 return A})();
-// ---- v41: güzgü əksi ----
-// Döşəmə, buz meydançası və donmuş göl düz səthdir: səhnə həmin səthə görə çevrilmiş kamera ilə bir də çəkilir və son emalda səthin üstünə salınır.
 const MRR=(()=>{const c2=new T.PerspectiveCamera(),M=new T.Matrix4(),L=[],P=new T.Vector3(),D_=new T.Vector3(),U_=new T.Vector3(),pl=new T.Plane(),n=new T.Vector3(0,1,0),pt=new T.Vector3(),c4=new T.Vector4(),q4=new T.Vector4(),bx=new T.Sphere(),fr=new T.Frustum(),pm=new T.Matrix4();
 let rt=null,W=0,Hh=0;const lp_=new T.Vector3(),lq_=new T.Quaternion();c2.matrixAutoUpdate=true;
 const pd=(P,x,z)=>{let c=false,d=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if(a[1]>z!=b[1]>z&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const vx=b[0]-a[0],vz=b[1]-a[1],t=clamp(((x-a[0])*vx+(z-a[1])*vz)/(vx*vx+vz*vz||1),0,1);d=Math.min(d,Math.hypot(x-a[0]-vx*t,z-a[1]-vz*t))}return c?0:d};
@@ -47,6 +41,8 @@ pl.setFromNormalAndCoplanarPoint(n,pt.setY(s.y-.02)).applyMatrix4(c2.matrixWorld
 const au=ren.shadowMap.autoUpdate,hd=[];ren.shadowMap.autoUpdate=false;for(const o of LAB)if(o.visible){o.visible=false;hd.push(o)}{const F=s.kd==0?130:s.kd==1?260:900;for(const q of STAT)if(q.I.visible&&Math.hypot(q.c.x-s.x,q.c.z-s.z)-q.r>F){q.I.visible=false;hd.push(q.I)}}if(A.hide)for(const o of A.hide())if(o&&o.visible){o.visible=false;hd.push(o)}
 ren.setRenderTarget(rt);ren.clear();ren.render(sc,c2);ren.setRenderTarget(null);for(const o of hd)o.visible=true;ren.shadowMap.autoUpdate=au};
 return A})();
+
+//@@
 const FXP=(()=>{
 const q=new T.Mesh(new T.PlaneGeometry(2,2)),sc=new T.Scene(),oc=new T.OrthographicCamera(-1,1,1,-1,0,1);sc.add(q);q.frustumCulled=false;
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';

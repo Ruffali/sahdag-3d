@@ -46,8 +46,8 @@ ln_(.21,col,hip,sh);ln_(.05,'#ffffffcc',p(.56,-.02,-.05),p(.56,-.02,.05));{const
 const hd=p(.90,.10,0);g.fillStyle='#fff';g.beginPath();g.arc(...hd,.105*h,0,7);g.fill();ln_(.055,'#12183a',p(.90,.185,-.045),p(.90,.185,.045))}
 function draw(t){const dt=Math.min(.05,t-last);last=t;if(!T0)T0=t;const L=LAY(W,H),k=L.E/97;tk+=dt;
 // irəliləyiş: növbəti mərhələyə doğru yavaşlayaraq gedir, real addım çatanda ötürür
-const go=fin?1:a+(b-a)*(1-Math.exp(-tk/dur*1.3)),v=cl((go-x)*2.2,fin?.45:0,fin?1.1:.34);x=Math.min(go,x+v*dt);const sp=(x-x0)/(dt||1);x0=x;if(fin&&x>=1&&!ft)ft=t;
-const e=ft?t-ft:0,RV=1.5,z=S.rm?0:cl((e-.9)/RV,0,1),zz=z*z*z,Z=1+zz*46,fade=S.rm?cl((e-.3)/.5,0,1):0,inn=ss(0,.7,t-T0);
+const go=fin?1:a+(b-a)*(1-Math.exp(-tk/dur*1.3)),v=cl((go-x)*3.4,fin?1.1:0,fin?2.6:.9);x=Math.min(go,x+v*dt);const sp=(x-x0)/(dt||1);x0=x;if(fin&&x>=1&&!ft)ft=t;
+const e=ft?t-ft:0,RV=.95,z=S.rm?0:cl((e-.3)/RV,0,1),zz=z*z*z,Z=1+zz*46,fade=S.rm?cl((e-.3)/.5,0,1):0,inn=ss(0,.7,t-T0);
 g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);const ox=L.cx-27.5*k,oy=L.cy-48.5*k,fx=ox+25.5*k,fy=oy+46*k;
 // fon: günəş loqonun tam arxasındadır
 if(bg){const s=Math.max(W/bg.width,H/bg.height)*(1.07+.05*(1-Math.exp(-(t-T0)/14)))*(1+zz*1.6),iw=bg.width*s,ih=bg.height*s;g.drawImage(bg,cl(fx-.483*iw,W-iw,0),cl(fy-.335*ih,H-ih,0),iw,ih)}
@@ -75,9 +75,9 @@ g.restore();
 {const u=(1-ss(0,.4,e))*inn;if(u>0)num(Math.round(x*100)+'%',L.px,L.py,Math.max(24,Math.min(34,H*.038)),u)}
 snow(.35,2);
 // son: loqonun içindəki dağ açılır və böyüyür
-g.fillStyle='#000';if(ft&&!S.rm&&bg){const o=ss(.55,.95,e);g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=o;g.translate(fx,fy);g.scale(Z,Z);g.translate(-25.5*k,-46*k);g.scale(k,k);g.fill(PEAK);g.restore();const f=ss(.72,1,z);if(f>0){g.globalCompositeOperation='destination-out';g.globalAlpha=f;g.fillRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+g.fillStyle='#000';if(ft&&!S.rm&&bg){const o=ss(.2,.5,e);g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=o;g.translate(fx,fy);g.scale(Z,Z);g.translate(-25.5*k,-46*k);g.scale(k,k);g.fill(PEAK);g.restore();const f=ss(.72,1,z);if(f>0){g.globalCompositeOperation='destination-out';g.globalAlpha=f;g.fillRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
 else if(ft){const f=S.rm?fade:ss(.6,1.3,e);g.globalCompositeOperation='destination-out';g.globalAlpha=f;g.fillRect(0,0,W,H);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-if(ft&&!ended&&e>(S.rm?.85:.91+RV)){ended=1;S.post({k:'end'})}}
+if(ft&&!ended&&e>(S.rm?.85:.31+RV)){ended=1;S.post({k:'end'})}}
 let on=1,lm=0,n_=0,gp=0;const loop=ms=>{if(!on)return;S.raf(loop);if(!fin&&ms-lm<30)return;if(lm&&!fin){n_++;gp=Math.max(gp,ms-lm)}lm=ms;draw(ms/1000)};S.raf(loop);
 return m=>{if(m.k=='p'){if(m.a>=a){a=m.a;b=m.b;dur=m.d;tk=0}}else if(m.k=='bg'){bg=m.b;S.post({k:'bg'})}else if(m.k=='num')at_=m;else if(m.k=='sz'){W=m.w;H=m.h;S.d=m.d;size()}else if(m.k=='fin'){fin=1;if(S.d>D)size()}else if(m.k=='off')on=0;else if(m.k=='dbg'){S.post({k:'dbg',x,ft,W,H,n:n_,gp})}}}
 
@@ -96,7 +96,7 @@ const bmp=()=>createImageBitmap(im).then(b=>post({k:'bg',b},[b])).catch(()=>0);i
 // rəqəmlər oyunun öz şrifti ilə: hazır şəkil kimi göndərilir
 Promise.resolve(document.fonts&&document.fonts.load('700 48px Montserrat','0')).catch(()=>0).then(()=>{const h=66,s='0123456789%. m',k=document.createElement('canvas'),g=k.getContext('2d'),F='700 48px Montserrat,"Segoe UI",sans-serif',w={},x={};g.font=F;let X=2;for(const q of s){w[q]=Math.ceil(g.measureText(q).width);x[q]=X;X+=w[q]+4}k.width=X;k.height=h;g.font=F;g.fillStyle='#fff';for(const q of s)g.fillText(q,x[q],50);return createImageBitmap(k).then(b=>post({k:'num',b,w,x,h},[b]))}).catch(()=>0);
 // real irəliləyiş: endirilən fayllar + icra olunan hissələr
-const SZ={"data.js":1691,"land.js":315,"furn_d.js":115,"world.js":325,"fx.js":43,"nav.js":9,"nets.js":16,"tree_d.js":397,"env.js":26,"audio.js":13,"radio.js":22,"voice.js":3431,"people.js":2346,"gear.js":138,"anim.js":294,"human.js":59,"moves.js":19,"game.js":484,"three.min.js":670},all=Object.values(SZ).reduce((a,b)=>a+b,0);let got=0,ex=0,nx=.05,du=1,last='';const seen={},up=()=>{const a=Math.min(.985,.2*got/all+.8*ex),b=Math.min(.992,.2*Math.min(1,got/all+.12)+.8*nx);if(!done_)post({k:'p',a,b:Math.max(a,b),d:du})};
+const SZ={"data.js":1691,"land.js":315,"furn_d.js":115,"world.js":325,"fx.js":43,"nav.js":9,"nets.js":16,"tree_d.js":397,"env.js":26,"audio.js":13,"radio.js":22,"voice.js":3431,"people.js":2346,"gear.js":138,"anim.js":294,"human.js":59,"moves.js":19,"game.js":484,"three.min.js":670},all=Object.values(SZ).reduce((a,b)=>a+b,0);let got=0,ex=0,nx=.05,du=1,last='';const seen={},up=()=>{const a=Math.min(.985,ex),b=Math.min(.992,nx);if(!done_)post({k:'p',a,b:Math.max(a,b),d:du})};
 try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const n=e.name.split('/').pop().split('?')[0];if(SZ[n]&&!seen[n]){seen[n]=1;got+=SZ[n]}}up()}).observe({type:'resource',buffered:true})}catch(e){got=all}
 window.LDR={p(e,n,d,t){if(e<ex)return;ex=e;nx=n;du=d;if(t&&t!=last){last=t;lt.textContent=t}up()},t:()=>performance.now()|0,
 done(){if(done_)return;done_=1;lt.textContent='';el.style.pointerEvents='none';el.classList.add('fin');document.body.classList.add('rv');const f=()=>{im.style.display=bgOk?'none':'';el.style.background='none';if(!bgOk)el.classList.add('out');post({k:'fin'})};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(end,9000)}};
