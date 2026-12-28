@@ -127,13 +127,13 @@ const t=new T.DataTexture(a,n,n,T.RGBAFormat,T.UnsignedByteType);t.wrapS=t.wrapT
 const NOISE=`uniform sampler2D nt;float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float nz(vec2 p,float l){return textureLod(nt,p/16.,l).r;}`;
 const CLD=`float cmod(sampler2D n,vec2 xz,float tt){return textureLod(n,xz/41000.+vec2(tt*.033,.31),0.).r;}
-float cden(sampler2D n,vec2 xz,float hf,float cov,float tt,float m,float ld){vec2 q=xz/14000.+vec2(tt,tt*.35)*.1;
+float cden(sampler2D n,vec2 xz,float hf,float cov,float tt,float m,float ld){vec2 q=xz/21000.+vec2(tt,tt*.35)*.066667;
 float b=textureLod(n,q,ld).r*.8+textureLod(n,q*3.3+vec2(.37,.11)-tt*.05,ld+1.7).r*.2;
-float th=.725+.075*(1.-cov)-.45*cov-(m-.5)*.34;return smoothstep(.02,.13,b-th);}
+float th=.725+.075*(1.-cov)-.45*cov-(m-.5)*mix(.62,.3,cov);return smoothstep(.02,.13,b-th);}
 `;
 const CDS=(()=>{const lv=[NT.image.data];for(let n=128,s=NT.image.data;n>=4;n>>=1){const a=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const m=n*2;a[y*n+x]=(s[2*y*m+2*x]+s[2*y*m+2*x+1]+s[(2*y+1)*m+2*x]+s[(2*y+1)*m+2*x+1])/4}lv.push(a);s=a}
 return(l,u,v)=>{const a=lv[l],n=256>>l;u=(u-Math.floor(u))*n-.5;v=(v-Math.floor(v))*n-.5;const x=Math.floor(u),y=Math.floor(v),f=u-x,g=v-y,q=(i,j)=>a[((j+n)%n)*n+(i+n)%n];return((q(x,y)*(1-f)+q(x+1,y)*f)*(1-g)+(q(x,y+1)*(1-f)+q(x+1,y+1)*f)*g)/255}})();
-function cloudSh(P,sd,cl,t){const k=(4175-P.y)/Math.max(sd.y,.22),x=P.x+sd.x*k,z=P.z+sd.z*k,m=CDS(0,x/41000+t*.033,z/41000+.31),q=x/14000+t*.1,r=z/14000+t*.035,b=CDS(3,q,r)*.8+CDS(5,q*3.3+.37-t*.05,r*3.3+.11-t*.05)*.2;return clamp((b-(.725+.075*(1-cl)-.45*cl-(m-.5)*.34+.02))/.11,0,1)}
+function cloudSh(P,sd,cl,t){const k=(4175-P.y)/Math.max(sd.y,.22),x=P.x+sd.x*k,z=P.z+sd.z*k,m=CDS(0,x/41000+t*.033,z/41000+.31),q=x/21000+t*.066667,r=z/21000+t*.023333,b=CDS(3,q,r)*.8+CDS(5,q*3.3+.37-t*.05,r*3.3+.11-t*.05)*.2;return clamp((b-(.725+.075*(1-cl)-.45*cl-(m-.5)*(.62-.32*cl)+.02))/.11,0,1)}
 const skyU={fk:{value:new T.Vector4(.6,.72,1,0)},top:{value:new T.Color()},hor:{value:new T.Color()},sd:{value:new T.Vector3()},sc:{value:new T.Color()},cl:{value:0},t:{value:0},nt:{value:NT},ma:{value:null},mb:{value:null},ha:{value:null},hb:{value:null},mk:{value:1},wa:{value:new T.Vector2()},wb:{value:new T.Vector2()},ng:{value:0},fl:{value:new T.Vector4(0,1,0,0)}};
 const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:skyU,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*100.,1.);gl_Position=p.xyww;}',
 fragmentShader:`uniform vec3 top,hor,sd,sc;uniform float cl,t,mk,ng;uniform vec4 fl,fk;uniform vec2 wa,wb;uniform sampler2D ma,mb,ha,hb;varying vec3 d;float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
@@ -165,8 +165,8 @@ const U={top:skyU.top,hor:skyU.hor,sd:skyU.sd,sc:skyU.sc,cl:{value:0},t:{value:0
 const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({glslVersion:T.GLSL3,depthTest:false,depthWrite:false,toneMapped:false,uniforms:U,vertexShader:'out vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp sampler3D;layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;in vec2 u;uniform vec3 top,hor,sd,sc,cp;uniform float cl,t;uniform sampler2D nt;uniform sampler3D n3;
 #define NS ${coarse?30:72}
 ${CLD}
-const float Y0=3700.,HT=1150.;
-float mg(vec2 xz,float l,float m){vec2 q=xz/14000.+vec2(t,t*.35)*.1;float b=textureLod(nt,q,l).r*.8+textureLod(nt,q*3.3+vec2(.37,.11)-t*.05,l+1.7).r*.2;return b-(.725+.075*(1.-cl)-.45*cl-(m-.5)*.34);}
+const float Y0=3700.,HT=1500.;
+float mg(vec2 xz,float l,float m){vec2 q=xz/21000.+vec2(t,t*.35)*.066667;float b=textureLod(nt,q,l).r*.8+textureLod(nt,q*3.3+vec2(.37,.11)-t*.05,l+1.7).r*.2;return b-(.725+.075*(1.-cl)-.45*cl-(m-.5)*mix(.62,.3,cl));}
 float cd(vec3 p,float l,float m,float dt_){float hf=(p.y-Y0)/HT;if(hf<=0.||hf>=1.)return 0.;float g=mg(p.xz,l,m);if(g<-.06)return 0.;vec3 w=vec3(t*1350.,0.,t*470.);
 // altı düz, yuxarısı topa-topa: hündürlük artdıqca bulud daralır
 float d=g-hf*hf*.29-max(0.,.07-hf)*2.2-(.56-textureLod(n3,(p+w)/vec3(3100.,2000.,3100.),0.).r)*.34;d=min(d,(g+.012)*3.2);if(d<=-.02)return 0.;d-=(.58-textureLod(n3,(p+w*1.3)/760.,0.).g)*.15*(1.-smoothstep(.02,.16,d))*dt_;return smoothstep(0.,.13,d);}
@@ -182,7 +182,7 @@ flip=()=>{const x=A;A=B;B=C;C=x;kA=kB;kB=kC;skyU.ma.value=A.texture[0];skyU.mb.v
 return{all(){beg();for(let n=0;n<K*K;n++)tile(n);flip();skyU.ma.value=skyU.mb.value;skyU.ha.value=skyU.hb.value;skyU.mk.value=1;i=0;first=1;kA=kB;sh_(skyU.wa,kA);sh_(skyU.wb,kB);return this},
 tick(dt=.016){if(Math.hypot(cam.position.x-kB.x,cam.position.z-kB.z)>600||Math.hypot(cam.position.x-kA.x,cam.position.z-kA.z)>900||Math.abs(skyU.t.value-kA.t)>.5){this.all();return}sh_(skyU.wa,kA);sh_(skyU.wb,kB);if(i==0)beg();let n=Math.min(4,Math.max(1,Math.round(dt*62)));while(n-->0&&i<K*K){while(i<K*K&&!tile(i))i++;i++}skyU.mk.value=first?1:Math.min(1,i/(K*K));if(i>=K*K){i=0;flip();first=0;skyU.mk.value=0;sh_(skyU.wa,kA);sh_(skyU.wb,kB)}}}})();
 const WX={
- gun:{n:'Günəşli',top:0x0f4fb4,hor:0xa9cdf0,sun:0xfff4e4,si:5,dir:[.76,.52,.32],hs:0x9dc0ff,hi:.8,fog:.00005,cl:.42,ex:.86,sn:0,wind:12,tmp:-4},
+ gun:{n:'Günəşli',top:0x0f4fb4,hor:0xa9cdf0,sun:0xfff4e4,si:5,dir:[.76,.52,.32],hs:0x9dc0ff,hi:.8,fog:.00005,cl:.42,ex:.81,sn:0,wind:12,tmp:-4},
  qar:{n:'Qar yağır',top:0x8194ad,hor:0xc3cfdc,sun:0xeef3fb,si:.34,dir:[.66,.62,.32],hs:0xc3d4ec,hi:1.88,fog:.0007,cl:.98,ex:.94,sn:.62,wind:20,tmp:-8},
  cov:{n:'Çovğun',top:0xa3b1c2,hor:0xc3ceda,sun:0xeaf1fb,si:.5,dir:[.5,.8,.3],hs:0xc6d8f0,hi:1.8,fog:.0034,cl:1,ex:.93,sn:1,wind:52,tmp:-14},
  qurub:{n:'Qürub',top:0x3c5fa8,hor:0xf3c9a6,sun:0xffbe8c,si:4,dir:[-.86,.3,.3],hs:0x7f93d8,hi:1.05,fog:.00006,cl:.5,ex:.86,sn:0,wind:10,tmp:-10}};
@@ -459,7 +459,7 @@ if(abs(sk-4.)<.5&&fd<60.)g+=(texture2D(nn,p*.9).rg-.5)*2.2*(1.-smoothstep(15.,60
 if(fo>.004)g+=((texture2D(nn,p*.019).rg-.5)*2.4+(texture2D(nn,p*.0067+.4).rg-.5)*1.6)*fo;
 if(rk>.004)g+=((RS(rnT,vec2(.045,.063)).xy-.5)*3.2*(1.-.9*smoothstep(35.,220.,fd))+(nr.rg-.5)*1.6)*rk;
 normal=normalize(normal-(viewMatrix*vec4(g.x,0.,g.y,0.)).xyz);}`)
-.replace('#include <aomap_fragment>','{float ao_=mix(1.,.25+.75*bk.b,bw*(1.-gro*.6));reflectedLight.indirectDiffuse*=ao_*mix(vec3(.82,.92,1.08),vec3(1.),ao_);reflectedLight.directDiffuse*=mix(.86,1.,ao_)*tsh;{float fr_=smoothstep(90.,700.,fd)*(1.-ngt),nl_=max(dot(normal,(viewMatrix*vec4(sd,0.)).xyz),0.),fl_=max(sd.y,.12);vec3 rl_=mix(vec3(.60,.70,.90),vec3(1.05,1.03,1.),smoothstep(.45,1.25,nl_/fl_));reflectedLight.directDiffuse*=mix(vec3(1.),rl_,fr_*(1.-rk*.6));reflectedLight.indirectDiffuse*=mix(1.,mix(.72,1.,smoothstep(.55,1.,bk.b)),fr_*bw);}reflectedLight.indirectDiffuse*=(1.-clamp(tf.r*3.2+tcv*.22,0.,.5)*tw)*mix(vec3(1.),vec3(2.95,2.4,1.6),amb)*clamp(1.+dot(gN,vec2(.55,-.4))*.5*(1.-amb),.7,1.3);}')
+.replace('#include <aomap_fragment>','{float ao_=mix(1.,.25+.75*bk.b,bw*(1.-gro*.6));reflectedLight.indirectDiffuse*=ao_*mix(vec3(.82,.92,1.08),vec3(1.),ao_);reflectedLight.directDiffuse*=mix(.86,1.,ao_)*tsh;{float fr_=smoothstep(90.,700.,fd)*(1.-ngt),nl_=max(dot(normal,(viewMatrix*vec4(sd,0.)).xyz),0.),fl_=max(sd.y,.12);vec3 rl_=mix(vec3(.60,.70,.90),vec3(1.05,1.03,1.),smoothstep(.45,1.25,nl_/fl_));reflectedLight.directDiffuse*=mix(vec3(1.),rl_,fr_*(1.-rk*.6));{float q_=nl_/fl_,k_=(1.-fr_)*(1.-ngt)*(1.-rk)*(1.-ice*.6)*smoothstep(.02,.12,sd.y);reflectedLight.directDiffuse*=mix(vec3(1.),mix(vec3(.60,.69,.88),vec3(1.05,1.03,1.),smoothstep(.55,1.2,q_)),k_*.62);reflectedLight.directSpecular*=mix(1.,mix(.22,1.,ice),(1.-rk)*(1.-ngt));}reflectedLight.indirectDiffuse*=mix(1.,mix(.72,1.,smoothstep(.55,1.,bk.b)),fr_*bw);}reflectedLight.indirectDiffuse*=(1.-clamp(tf.r*3.2+tcv*.22,0.,.5)*tw)*mix(vec3(1.),vec3(2.95,2.4,1.6),amb)*clamp(1.+dot(gN,vec2(.55,-.4))*.5*(1.-amb),.7,1.3);}')
 .replace('#include <emissivemap_fragment>',`{vec3 vv=normalize(cameraPosition-vW);float fw=pow(max(dot(-vv,sd),0.),2.);if(fd<95.&&rk<.9&&gs>.02){for(int i=0;i<2;i++){float k=i==0?(fd<15.?52.:19.):(fd<34.?8.5:4.),far=i==0?46.:95.;vec2 q=vW.xz*k,c=floor(q),f=q-c-.5;float r=h21(c+float(i)*37.);if(r>(i==0?.974:.982)&&fd<far){float tw=fract(r*907.+dot(vv,vec3(r*131.,r*97.,r*171.)));float gl=smoothstep(.8,1.,tw)*(1.-smoothstep(far*.5,far,fd))*(1.-smoothstep(.08,i==0?.5:.3,length(f)));
 vec3 pr=.75+.5*cos(6.2832*(fract(r*313.+tw)+vec3(0.,.33,.67)));spk_+=gl*(1.-rk)*mix(vec3(1.),pr,.45)*(1.+fw*3.);}}}
 // qarın içindən keçən mavi işıq
