@@ -105,7 +105,7 @@ if(hp.w>0.){float e=min(ds,34.),st=e/9.,A=0.;for(int k=0;k<9;k++){float t=(float
 if(vk.y>0.){float e=min(ds,vk.z),st=e/22.,A=0.;for(int k=0;k<22;k++){vec3 p=cw+rd*((float(k)+j)*st);vec3 q=(msx[0]*vec4(p,1.)).xyz;float l=max(abs(q.x-.5),abs(q.y-.5))>.495?vh.y:step(q.z-.0009,upk(texture2D(msm0,q.xy)));if(vh.x>.5&&p.y>vh.z)l=0.;A+=l*du(p);}
 float g=.62,m=dot(rd,sw);S+=scl*A*st*vk.y*(.35+(1.-g*g)/pow(1.+g*g-2.*g*m,1.5)*.4);}
 gl_FragColor=vec4(min(S,vec3(6.)),1.);}`,U);
-const mOut=mk(DG+CLD+FILM+`uniform sampler2D t,b1,b2,ao,ry,nt,s0,s1,vl;uniform vec4 gr;uniform float gk;uniform float smk,tso;uniform float ex,sp,tm,red,cold,ko,cy,qa,qr,shp,cl_,ct,cs;uniform vec3 sun,fc,scl,sw,fk,cw;uniform mat3 cr;uniform vec2 rp;uniform vec3 vk;uniform float ln,hz;uniform vec4 lp[${NLM}],ld[${NLM}],hp;uniform vec3 lc[${NLM}],hd,am;uniform sampler2D lsm0,lsm1,lsm2,msm0,msm1;uniform mat4 lsx[3],msx[2];uniform vec4 lsn[3];uniform vec2 lsi;uniform float msk;uniform vec3 lsk,msa,msd;varying vec2 u;
+const SO_=DG+CLD+FILM+`uniform sampler2D t,b1,b2,ao,ry,nt,s0,s1,vl;uniform vec4 gr;uniform float gk;uniform float smk,tso;uniform float ex,sp,tm,red,cold,ko,cy,qa,qr,shp,cl_,ct,cs;uniform vec3 sun,fc,scl,sw,fk,cw;uniform mat3 cr;uniform vec2 rp;uniform vec3 vk;uniform float ln,hz;uniform vec4 lp[${NLM}],ld[${NLM}],hp;uniform vec3 lc[${NLM}],hd,am;uniform sampler2D lsm0,lsm1,lsm2,msm0,msm1;uniform mat4 lsx[3],msx[2];uniform vec4 lsn[3];uniform vec2 lsi;uniform float msk;uniform vec3 lsk,msa,msd;varying vec2 u;
 float upk(vec4 v){return dot(v,vec4(5.93718141e-8,1.51991844e-5,.00389099121,.99609375));}
 vec2 vog(int i,float n,float a){float r=sqrt((float(i)+.5)/n),t=float(i)*2.39996+a;return vec2(cos(t),sin(t))*r;}
 // lampanın kölgəsi: əvvəl maneə axtarılır, sonra kənar maneədən uzaqlaşdıqca yumşalır (q: yaxın, uzaq, miqyas, lampanın ölçüsü)
@@ -124,6 +124,8 @@ float dz=texture2D(dp,u).r;
 if(qa>.5){vec2 a=texture2D(ao,u).rg;c*=mix(1.,a.r,.9)*(1.-a.g*.3*(1.-min(1.,ln*3.)));}
 // hava dumanı: hündürlüklə seyrəlir, günəş tərəfdə isti rəng alır
 if(dz<.99999){vec3 vr=vec3((u*2.-1.)*cp.zw,-1.);float ds=dz>.02?lin(dz)*length(vr):0.;vec3 rd=normalize(cr*vr);
+
+#ifndef DAY_
 if(ln>.01){vec3 P=cw+rd*ds,al_=min(c/am,vec3(1.15)),E=vec3(0.),hz_=vec3(0.);vec3 nx=dFdx(P),ny=dFdy(P),N=cross(nx,ny);float nl_=length(N);N=nl_>1e-9?N/nl_:vec3(0.,1.,0.);if(dot(N,rd)>0.)N=-N;N=normalize(mix(N,vec3(0.,1.,0.),smoothstep(60.,220.,ds)));float ja=ign(gl_FragCoord.xy+floor(fract(tm*7.13)*61.))*6.2832;
 for(int i=0;i<${NLM};i++){vec4 L=lp[i];if(L.w<=0.)break;vec3 v=L.xyz-P;float d2=dot(v,v),id=inversesqrt(d2+.02);vec3 lv=v*id;float cn=ld[i].w>.5?smoothstep(-.1,.75,dot(-lv,ld[i].xyz))*1.+.05:1.;
 float sh_=1.;if(dz>.02&&ds<130.){if(float(i)==lsi.x)sh_=mix(1.,lsh(lsm0,lsx[0],lsn[0],P,N,ja),lsk.x);else if(float(i)==lsi.y)sh_=mix(1.,lsh(lsm1,lsx[1],lsn[1],P,N,ja),lsk.y);}
@@ -133,6 +135,8 @@ if(hp.w>0.){vec3 v=P-hp.xyz;float d=length(v);vec3 lv=v/max(d,.01);float a=dot(l
 // ayın kölgəsi yalnız ay işığını azaldır, lampanın işığına toxunmur
 if(msk>.01&&dz>.02){float e0,e1,s=msh(msm0,msx[0],P+N*.05,ja,.0011,.0004,e0),w=smoothstep(.42,.49,e0);if(w>0.)s=mix(s,msh(msm1,msx[1],P+N*.5,ja,.0007,.0009,e1),w);c*=mix(vec3(1.),msa/(msa+msd*max(dot(N,sw),0.)),(1.-s)*msk);}
 c+=al_*E*ln+hz_*hz*ln;}
+#endif
+
 // buludun kölgəsi: nöqtədən günəşə gedən xətt bulud təbəqəsini harada kəsir
 if(tso>.01&&dz>.02){vec3 P=cw+rd*ds;vec2 a=(P.xz+vec2(${OX.toFixed(3)},${OZ.toFixed(3)}))/vec2(${(2*OX).toFixed(3)},${(2*OZ).toFixed(3)}),b=min(a,1.-a);float e=clamp(min(b.x,b.y)*20.,0.,1.);if(e>0.){float s=1.-mix(texture2D(s0,a).r,texture2D(s1,a).r,smk);c*=mix(vec3(1.),vec3(.45,.49,.57),s*e*tso*smoothstep(.1,.85,dot(c,vec3(.3,.5,.2))));}}
 if(cs>.01){vec3 P=cw+rd*ds;vec2 Q=P.xz+sw.xz*((4175.-P.y)/max(sw.y,.22));float sh_=cden(nt,Q,.22,cl_,ct,cmod(nt,Q,ct),3.4);c*=mix(vec3(1.),vec3(.38,.43,.54),sh_*cs*(1.-smoothstep(9000.,26000.,ds))*smoothstep(.12,1.1,dot(c,vec3(.3,.5,.2))));}
@@ -145,7 +149,7 @@ if(qr>.5)c+=scl*texture2D(ry,u).r*.34;
 if(sun.z>0.){vec2 e=u-sun.xy;e.x*=1.6;float f=sun.z*exp(-dot(e,e)*5.);c+=scl*f*.22;vec2 gq=.5-(sun.xy-.5)*.55;c+=texture2D(b2,gq+(u-gq)*.7).rgb*vec3(.5,.8,1.)*sun.z*.08;}
 c=aces(c*ex*1.04);float l=dot(c,vec3(.2126,.7152,.0722));c=film(c,gr.xy,cold);c=mix(c,c*vec3(.88,.96,1.1),cold*.5);
 c=mix(c,vec3(dot(c,vec3(.33))),ko*.55);c*=1.-ko*smoothstep(.02,.42,r+ko*.12);c*=1.-r*.5;c=mix(c,vec3(.75,.05,.03)*l*2.,red*.6*smoothstep(.1,.55,r));
-c=pow(c,vec3(1./2.2));c+=(h(floor(u/rp)*.731+tm)-.5)*mix(.020,.006,smoothstep(.0,.7,l));gl_FragColor=vec4(c,1.);}`,U);
+c=pow(c,vec3(1./2.2));c+=(h(floor(u/rp)*.731+tm)-.5)*mix(.020,.006,smoothstep(.0,.7,l));gl_FragColor=vec4(c,1.);}`,mOut=mk(SO_,U),mOutD=mk('#define DAY_\n'+SO_,U);mOutD.ok_=0;
 // zamanla yığma: cari kadrın 9 nöqtəsi + əvvəlki nəticənin hərəkətə görə tapılmış yeri. Alfa .5 oyunçudur (öz hərəkəti ilə qaytarılır), .75 başqa hərəkət edənlərdir
 const TU={t:{value:null},hs:{value:null},sc:{value:null},dp:U.dp,cp:U.cp,cr:U.cr,cw:U.cw,sz:{value:new T.Vector2()},os:{value:new T.Vector2()},jt:{value:new T.Vector2()},pv:{value:new T.Matrix4()},hm:{value:new T.Matrix4()},hp3:{value:new T.Vector4()},rst:{value:1},vt:{value:null},lt:{value:null},ht:{value:null}};
 // 1-ci addım, kiçik ölçüdə: hər nöqtənin hərəkəti və ətrafındakı rənglərin həddi (üç təsvir birdən)
@@ -167,9 +171,9 @@ vec4 v=texelFetch(vt,c,0);vec2 fd=f*os/sz,uh=u+v.xy;float a=max(mix(.045,.17,exp
 if(rst<.5&&v.w>.5&&uh.x>0.&&uh.x<1.&&uh.y>0.&&uh.y<1.){vec2 tp=1./os,p=uh*os,g=floor(p-.5)+.5,r=p-g,w0=r*(-.5+r*(1.-.5*r)),w1=1.+r*r*(-2.5+1.5*r),w2=r*(.5+r*(2.-1.5*r)),w3=r*r*(-.5+.5*r),wm=w1+w2,t0=(g-1.)*tp,t3=(g+2.)*tp,tm_=(g+w2/wm)*tp;
 float ka=wm.x*w0.y,kb=w0.x*wm.y,km=wm.x*wm.y,kd=w3.x*wm.y,ke=wm.x*w3.y;vec3 H=Y((texture2D(hs,tm_).rgb*km+texture2D(hs,vec2(tm_.x,t0.y)).rgb*ka+texture2D(hs,vec2(t0.x,tm_.y)).rgb*kb+texture2D(hs,vec2(t3.x,tm_.y)).rgb*kd+texture2D(hs,vec2(tm_.x,t3.y)).rgb*ke)/(km+ka+kb+kd+ke));
 bool nn_=sz.x>=os.x*.99;vec3 lo=min(nn_?texelFetch(lt,c,0).rgb:texture2D(lt,q/sz).rgb,col),up=max(nn_?texelFetch(ht,c,0).rgb:texture2D(ht,q/sz).rgb,col),e=.5*(up-lo)+1e-4,ce=.5*(up+lo),d=H-ce,q3=abs(d/e);float mq=max(q3.x,max(q3.y,q3.z));if(mq>1.)H=ce+d/mq;a=max(a,.42*smoothstep(.12,.7,(col.x-H.x)/(col.x+.15)));o=mix(H,col,a);}
-gl_FragColor=vec4(max(IY(o),0.),1.);}`,TU);
+gl_FragColor=vec4(max(IY(o),0.),a);}`,TU);
 // 3-cü addım: ekrana kəskin çıxış (1:1)
-const mSh=mk(`uniform sampler2D t;uniform float shp,tm;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){ivec2 c=ivec2(gl_FragCoord.xy),hi=textureSize(t,0)-1;vec3 m=texelFetch(t,c,0).rgb,a=texelFetch(t,ivec2(c.x,max(c.y-1,0)),0).rgb,b=texelFetch(t,ivec2(max(c.x-1,0),c.y),0).rgb,d=texelFetch(t,ivec2(min(c.x+1,hi.x),c.y),0).rgb,e=texelFetch(t,ivec2(c.x,min(c.y+1,hi.y)),0).rgb,o=m+(m*4.-a-b-d-e)*.25*shp;o=clamp(o,min(m,min(min(a,b),min(d,e))),max(m,max(max(a,b),max(d,e))));gl_FragColor=vec4(o+(h(u*917.+tm)-.5)/170.,1.);}`,{t:U.t,shp:U.shp,tm:U.tm});
+const mSh=mk(`uniform sampler2D t;uniform float shp,tm;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){ivec2 c=ivec2(gl_FragCoord.xy),hi=textureSize(t,0)-1;vec4 m4=texelFetch(t,c,0);float ka=smoothstep(.15,.34,m4.a)*step(.58,shp);vec3 m=m4.rgb,a=texelFetch(t,ivec2(c.x,max(c.y-1,0)),0).rgb,b=texelFetch(t,ivec2(max(c.x-1,0),c.y),0).rgb,d=texelFetch(t,ivec2(min(c.x+1,hi.x),c.y),0).rgb,e=texelFetch(t,ivec2(c.x,min(c.y+1,hi.y)),0).rgb,o=m+(m*4.-a-b-d-e)*.25*mix(shp,-.62,ka);o=clamp(o,min(m,min(min(a,b),min(d,e))),max(m,max(max(a,b),max(d,e))));gl_FragColor=vec4(o+(h(u*917.+tm)-.5)/170.,1.);}`,{t:U.t,shp:U.shp,tm:U.tm});
 // daxili ölçüdən ekrana: kənarları qoruyan kəskinləşdirmə
 const mUp=mk(`uniform sampler2D t;uniform vec2 px;uniform float shp,tm;varying vec2 u;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec2 p=u/px,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),wm=w1+w2,t0=(c-1.)*px,t3=(c+2.)*px,tm_=(c+w2/wm)*px;
 vec3 m=texture2D(t,tm_).rgb,a=texture2D(t,vec2(tm_.x,t0.y)).rgb,b=texture2D(t,vec2(t0.x,tm_.y)).rgb,d=texture2D(t,vec2(t3.x,tm_.y)).rgb,e=texture2D(t,vec2(tm_.x,t3.y)).rgb;float ka=wm.x*w0.y,kb=w0.x*wm.y,km=wm.x*wm.y,kd=w3.x*wm.y,ke=wm.x*w3.y;
@@ -202,15 +206,15 @@ pass(mBlur,a2,b3,a2.width,a2.height,2,0);pass(mBlur,b3,a3,a3.width,a3.height,0,1
 {const nt_=clamp((3-DT.el)/7,0,1),lo_=clamp(1-Math.abs(DT.el-5)/9,0,1),hl=api.q>0&&api.hall?api.hall(cam.position):null,sn=WS.sn||0;U.gr.value.set(Math.max(lo_,.35),nt_,hl?1:0,.55+.25*lo_+.2*nt_);
 const q_=api.q>0,sd=q_&&U.msm0.value&&DT.el>1&&WS.vis>.02?1:0;U.vk.value.set(q_&&U.ln.value>.01?api.vg*(1+1.5*sn+Math.min(1,WS.fog*2000)):0,sd?(hl?.014:lo_*.0011+sn*.0016)*WS.vis*api.vs:0,hl?16:28);U.vh.value.set(hl?1:0,hl?0:1,hl?hl.yD+3.5:0);
 if(U.vk.value.x+U.vk.value.y>0){pass(mVol,rt,vB,vA.width,vA.height);pass(mBlur,vB,vA,vA.width,vA.height,1,0);pass(mBlur,vA,vB,vA.width,vA.height,0,1);U.vl.value=vB.texture}}
-if(!api.lite)pass(mAdd,a2,b2,a2.width,a2.height);U.t.value=(rfo?rf:rt).texture;U.b1.value=a1.texture;U.b2.value=(api.lite?a2:b2).texture;U.ao.value=o1.texture;U.ry.value=r1.texture;U.qa.value=qa?1:0;U.qr.value=qr?1:0;U.ex.value=ren.toneMappingExposure*(1-.2*api.eye);U.sp.value=o.sp||0;U.tm.value=(o.t||0)%10;U.red.value=o.red||0;U.cold.value=o.cold||0;U.ko.value=o.ko||0;q.material=mOut;ren.setRenderTarget(fin);ren.render(sc,oc);
+if(!api.lite)pass(mAdd,a2,b2,a2.width,a2.height);U.t.value=(rfo?rf:rt).texture;U.b1.value=a1.texture;U.b2.value=(api.lite?a2:b2).texture;U.ao.value=o1.texture;U.ry.value=r1.texture;U.qa.value=qa?1:0;U.qr.value=qr?1:0;U.ex.value=ren.toneMappingExposure*(1-.2*api.eye);U.sp.value=o.sp||0;U.tm.value=(o.t||0)%10;U.red.value=o.red||0;U.cold.value=o.cold||0;U.ko.value=o.ko||0;if(!mOutD.ok_&&GAME.run&&BR.gz&&!mOutD.cp_){mOutD.cp_=1;const o_=q.material;q.material=mOutD;ren.setRenderTarget(fin);ren.compileAsync(sc,oc).then(()=>{mOutD.ok_=1}).catch(()=>0);q.material=o_}q.material=mOutD.ok_&&U.ln.value<=.01?mOutD:mOut;ren.setRenderTarget(fin);ren.render(sc,oc);
 if(api.lite){hr=1;pass(mUp,fin,null,sw,sh);drawP(cam,U);return}
 {const j=lp3.distanceTo(cam.position)>4||Math.abs(lq3.dot(cam.quaternion))<.95||Math.abs(lf3-cam.fov)>6;lp3.copy(cam.position);lq3.copy(cam.quaternion);lf3=cam.fov;TU.t.value=fin.texture;TU.hs.value=hA.texture;TU.sc.value=rt.texture;TU.sz.value.set(sw,sh);TU.os.value.set(W,Hh);TU.jt.value.set(J2[0],J2[1]);TU.pv.value.copy(hr?PU:pvM);if(api.hero){hI.copy(api.hero.matrixWorld).invert();TU.hm.value.multiplyMatrices(hM,hI);hM.copy(api.hero.matrixWorld);TU.hp3.value.set(api.hero.position.x,api.hero.position.y+1,api.hero.position.z,api.hrad||0)}TU.rst.value=hr||j?1:0;hr=0;pvM.copy(PU);q.material=mMV;ren.setRenderTarget(MV);ren.render(sc,oc);TU.vt.value=MV.texture[0];TU.lt.value=MV.texture[1];TU.ht.value=MV.texture[2];q.material=mTA;ren.setRenderTarget(hB);ren.render(sc,oc);const x=hA;hA=hB;hB=x}
 pass(mSh,hA,null,W,Hh);drawP(cam,U)};api.cut=()=>{hr=1};
 api._=()=>({o1,r1,rt,fin,hA});
 // səviyyələr: [təsvir ölçüsü, 0, son emal, lampa sayı, ekranın tam nöqtə sıxlığı, çıxış ölçüsü, qar dənəsinin payı]
-const TR_=[[9,0,2,14,1,1,1],[1.1,0,2,14,1,1,1],[.95,0,2,12,1,1,1],[.85,0,2,10,1,1,.9],[.8,0,1,8,0,1,.8],[.74,0,1,6,0,1,.7],[.68,0,1,5,0,1,.6],[.62,0,0,4,0,.9,.5],[.57,0,0,3,0,.86,.4],[.53,0,0,2,0,.8,.3],[.48,0,0,2,0,.74,.25],[.43,0,0,1,0,.68,.2],[.32,0,0,1,0,.5,.15]],TM_=TR_.length-1;
+const TR_=[[9,0,2,14,1,1,1],[1.1,0,2,14,1,1,1],[.95,0,2,12,1,1,1],[.87,0,2,10,1,1,.9],[.82,0,1,8,0,1,.8],[.77,0,1,6,0,1,.7],[.72,0,1,5,0,1,.6],[.68,0,0,4,0,1,.5],[.64,0,0,3,0,1,.4],[.61,0,0,2,0,1,.3],[.58,0,0,2,0,1,.25],[.55,0,0,1,0,1,.2],[.42,0,0,1,0,.85,.15]],TM_=TR_.length-1;
 // auto: kadr LM ms-dən uzun çəkəndə enir, ehtiyat olanda qalxır. Oyunçunun əl ilə seçdiyi səviyyə dəyişmir
-const GFX={auto:[0,TM_],high:[0,0],mid:[3,3],low:[7,7]},LM=29;let gfx='auto';const QK='sahdag3dq61',gl=ren.getContext(),X=api.ok&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+const GFX={auto:[0,TM_],high:[0,0],mid:[3,3],low:[7,7]},LM=36;let gfx='auto';const QK='sahdag3dq64',gl=ren.getContext(),X=api.ok&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
 const PR0=ren.getPixelRatio();let tr=0,cl=0,gt=0,av=1/60,jv=6,hot=0,cool=0,bad=-1,badc=9,bk=45,hold=0,young=30,qy=[],qn=0;
 const sav=()=>{if(gfx=='auto')try{localStorage.setItem(QK,JSON.stringify({t:tr,c:cl,r:PWR.r.slice(0,60)}))}catch(e){}};
 const setC=n=>{cl=clamp(n,0,2);api.crw=[1,.6,.35][cl];api.tny=[1,1.8,3][cl]*(tr>8?1.6:1);api.shn=cl+1;hold=1.2;hot=cool=0;sav()};
@@ -224,11 +228,11 @@ api.calib=async(fn,st)=>{BR.gz=1;if(gfx!='auto'||api.cd||!api.ok)return;api.cd=1
 const see=async w=>{let g=1e9,js=1e9,n=0,sl=0;const t=performance.now();for(;;){const a=one(),q=a[0]-a[1],o=g;js=Math.min(js,a[1]);g=Math.min(g,q);n++;L.push([tr,performance.now()-T0|0,q|0,a[1]|0]);if(q>o*.9)sl++;else sl=0;if(gone()||g<12&&n>1||sl>=2&&(performance.now()-t>w||g<20))break;await YLD_.s(4)}return[g,js]};
 for(let i=0;i<9;i++){const[g,js]=await see(i?120:900);
 // prosessor və videokart paralel işləyir: kadrın vaxtı ikisindən uzun olanıdır
-jv=js;if(js>30&&cl<2){up=0;setC(cl+1);if(g<25){if(gone())break;continue}}if(g>25){up=0;lo=tr;{const mx=g>85&&tr>10?TM_:Math.min(11,T0_+4);if(tr>=mx)break;setT(Math.min(mx,tr+(g>180?5:g>100?4:g>62?3:g>38?2:1)))}}else if(up&&g<11&&tr>0&&tr-1<lo)setT(tr-(g<6?2:1));else break;if(gone())break}PWR.t=tr;PWR.c=cl;av=1/45;hold=2;bad=-1;young=30;sav()};
+jv=js;if(js>30&&cl<2){up=0;setC(cl+1);if(g<25){if(gone())break;continue}}if(g>32){up=0;lo=tr;{const mx=g>85&&tr>10?TM_:Math.min(11,T0_+(g>62?4:2));if(tr>=mx)break;setT(Math.min(mx,tr+(g>180?5:g>100?4:g>62?3:g>38?2:1)))}}else if(up&&g<11&&tr>0&&tr-1<lo)setT(tr-(g<6?2:1));else break;if(gone())break}PWR.t=tr;PWR.c=cl;av=1/45;hold=2;bad=-1;young=30;sav()};
 api.adapt=(dt,js)=>{while(qy.length&&gl.getQueryParameter(qy[0],gl.QUERY_RESULT_AVAILABLE)){const q=qy.shift(),v=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;gl.deleteQuery(q);if(!gl.getParameter(X.GPU_DISJOINT_EXT)&&v>0&&hold<.7)gt=gt?gt+(Math.min(v,300)-gt)*.2:v}
 if(document.hidden||dt>.9){hold=Math.max(hold,.8);return}if((hold-=dt)>0)return;av+=(Math.min(dt,av*2.2+.004)-av)*.08;jv+=(Math.min(js||0,jv*2.2+4)-jv)*.08;if(gfx!='auto')return;const A=av*1000;
 if(A>LM){cool=0;hot+=dt;if(hot>(A>60?.35:1)){const cpu=jv>.55*A&&(!gt||gt<.7*A);if(cpu&&cl<2){badc=cl;setC(cl+1)}else if(tr<(A>90?TM_:11)&&(!cpu||A>45)){bad=tr;bk=Math.min(600,bk*1.6);setT(tr+(A>140?4:A>75?3:A>45?2:1))}hot=0}}
-else{hot=Math.max(0,hot-dt);if(A>20.5){cool=0;return}cool+=dt;young=Math.max(0,young-dt);if(tr>0){
+else{hot=Math.max(0,hot-dt);if(A>(gt&&tr>4?31:20.5)){cool=0;return}cool+=dt;young=Math.max(0,young-dt);if(tr>0){
 // ehtiyat varsa birbaşa sığan pilləyə qalxır; oyunun ilk yarım dəqiqəsində tez, sonra ehtiyatla
-let n=tr;if(gt){for(let m=tr-1;m>=0&&m>=tr-(young>0?6:2);m--){const r=Math.min(TR_[m][0],PR0)/Math.min(TR_[tr][0],PR0);if(m<=bad&&cool<bk)break;if(gt*(r*r*.7+.3)*(m<4&&tr>=4?1.2:1)*1.1>16)break;n=m}}else if(cool>12)n=tr-1;if(n<tr&&cool>(young>0?1.6:6)){setT(n);return}}if(cl>0&&jv<13&&cool>(cl-1==badc?300:15)){setC(cl-1)}}};
+let n=tr;if(gt){for(let m=tr-1;m>=0&&m>=tr-(young>0?6:2);m--){const r=Math.min(TR_[m][0],PR0)/Math.min(TR_[tr][0],PR0);if(m<=bad&&cool<bk)break;if(gt*(r*r*.7+.3)*(m<4&&tr>=4?1.2:1)*1.1>(m>3?28:16))break;n=m}}else if(cool>12)n=tr-1;if(n<tr&&cool>(young>0?1.6:6)){setT(n);return}}if(cl>0&&jv<13&&cool>(cl-1==badc?300:15)){setC(cl-1)}}};
 ren.info.autoReset=false;return api})();
