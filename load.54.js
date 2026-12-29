@@ -46,7 +46,7 @@ ln_(.21,col,hip,sh);ln_(.05,'#ffffffcc',p(.56,-.02,-.05),p(.56,-.02,.05));{const
 const hd=p(.90,.10,0);g.fillStyle='#fff';g.beginPath();g.arc(...hd,.105*h,0,7);g.fill();ln_(.055,'#12183a',p(.90,.185,-.045),p(.90,.185,.045))}
 function draw(t){const dt=Math.min(.05,t-last);last=t;if(!T0)T0=t;const L=LAY(W,H),k=L.E/97;tk+=dt;
 // irəliləyiş: növbəti mərhələyə doğru yavaşlayaraq gedir, real addım çatanda ötürür
-const go=fin?1:a+(b-a)*(1-Math.exp(-tk/dur*1.3)),v=cl((go-x)*3.4,fin?1.1:0,fin?2.6:.9);x=Math.min(go,x+v*dt);const sp=(x-x0)/(dt||1);x0=x;if(fin&&x>=1&&!ft)ft=t;
+const go=fin?1:a+(b-a)*(1-Math.exp(-tk/dur*1.3)),v=cl((go-x)*3.4,fin?1.1:0,fin?2.6:.9);x=Math.max(x,Math.min(go,x+v*dt));const sp=(x-x0)/(dt||1);x0=x;if(fin&&x>=1&&!ft)ft=t;
 const e=ft?t-ft:0,RV=.95,z=S.rm?0:cl((e-.3)/RV,0,1),zz=z*z*z,Z=1+zz*46,fade=S.rm?cl((e-.3)/.5,0,1):0,inn=ss(0,.7,t-T0);
 g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);const ox=L.cx-27.5*k,oy=L.cy-48.5*k,fx=ox+25.5*k,fy=oy+46*k;
 // fon: günəş loqonun tam arxasındadır
@@ -90,15 +90,15 @@ const end=()=>{if(done_>1)return;done_=2;post({k:'off'});el.hidden=true;el.style
 const lay=()=>{const L=LAY(innerWidth,innerHeight);lt.style.top=L.ty+'px';lt.style.left=L.px+'px'};lay();
 addEventListener('resize',()=>{if(done_>1)return;lay();post({k:'sz',w:innerWidth,h:innerHeight,d:DP()})});
 const local=()=>{if(snd||done_>1)return;const f=SCENE({cv,w:innerWidth,h:innerHeight,d:DP(),rm,post:msg,raf:F=>requestAnimationFrame(F),mk:(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})});snd=m=>f(m);Q.splice(0).forEach(q=>snd(...q))};
-const wk=(n)=>{if(snd)return;let w;const no=()=>{if(W_!=w)return;W_=null;try{w&&w.terminate()}catch(e){}n?local():wk(1)};try{w=W_=new Worker(n?URL.createObjectURL(new Blob(['('+LOADR+')()'],{type:'text/javascript'})):'load.53.js');w.onerror=no;w.onmessage=e=>{if(e.data.k!='ok')return msg(e.data);if(snd)return;const o=cv.transferControlToOffscreen();snd=(m,t)=>w.postMessage(m,t||[]);snd({k:'go',cv:o,w:innerWidth,h:innerHeight,d:DP(),rm},[o]);Q.splice(0).forEach(q=>snd(...q))}}catch(e){no()}};
+const wk=(n)=>{if(snd)return;let w;const no=()=>{if(W_!=w)return;W_=null;try{w&&w.terminate()}catch(e){}n?local():wk(1)};try{w=W_=new Worker(n?URL.createObjectURL(new Blob(['('+LOADR+')()'],{type:'text/javascript'})):'load.54.js');w.onerror=no;w.onmessage=e=>{if(e.data.k!='ok')return msg(e.data);if(snd)return;const o=cv.transferControlToOffscreen();snd=(m,t)=>w.postMessage(m,t||[]);snd({k:'go',cv:o,w:innerWidth,h:innerHeight,d:DP(),rm},[o]);Q.splice(0).forEach(q=>snd(...q))}}catch(e){no()}};
 if(window.Worker&&window.OffscreenCanvas&&cv.transferControlToOffscreen)wk(0);else local();
 const bmp=()=>createImageBitmap(im).then(b=>post({k:'bg',b},[b])).catch(()=>0);im.complete&&im.naturalWidth?bmp():im.addEventListener('load',bmp);
 // rəqəmlər oyunun öz şrifti ilə: hazır şəkil kimi göndərilir
 Promise.resolve(document.fonts&&document.fonts.load('700 48px Montserrat','0')).catch(()=>0).then(()=>{const h=66,s='0123456789%. m',k=document.createElement('canvas'),g=k.getContext('2d'),F='700 48px Montserrat,"Segoe UI",sans-serif',w={},x={};g.font=F;let X=2;for(const q of s){w[q]=Math.ceil(g.measureText(q).width);x[q]=X;X+=w[q]+4}k.width=X;k.height=h;g.font=F;g.fillStyle='#fff';for(const q of s)g.fillText(q,x[q],50);return createImageBitmap(k).then(b=>post({k:'num',b,w,x,h},[b]))}).catch(()=>0);
 // real irəliləyiş: endirilən fayllar + icra olunan hissələr
-const SZ={"data.js":1691,"land.js":315,"furn_d.js":115,"world.53.js":325,"fx.53.js":43,"nav.53.js":9,"nets.53.js":16,"tree_d.js":397,"env.53.js":26,"audio.53.js":13,"radio.53.js":22,"voice.js":3431,"people.js":2346,"gear.js":138,"anim.js":294,"human.53.js":59,"moves.53.js":19,"game.53.js":484,"three.min.js":670},all=Object.values(SZ).reduce((a,b)=>a+b,0);let got=0,ex=0,nx=.05,du=1,last='';const seen={},up=()=>{const a=Math.min(.985,ex),b=Math.min(.992,nx);if(!done_)post({k:'p',a,b:Math.max(a,b),d:du})};
+const SZ={"data.js":1691,"land.js":315,"furn_d.js":115,"world.54.js":325,"fx.54.js":43,"nav.54.js":9,"nets.54.js":16,"tree_d.js":397,"env.54.js":26,"audio.54.js":13,"radio.54.js":22,"voice.js":3431,"people.js":2346,"gear.js":138,"anim.js":294,"human.54.js":59,"moves.54.js":19,"game.54.js":484,"three.min.js":670},all=Object.values(SZ).reduce((a,b)=>a+b,0);let got=0,ex=0,nx=.05,du=1,last='';const seen={},up=()=>{const a=Math.min(.985,ex),b=Math.min(.992,nx);if(!done_)post({k:'p',a,b:Math.max(a,b),d:du})};
 try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const n=e.name.split('/').pop().split('?')[0];if(SZ[n]&&!seen[n]){seen[n]=1;got+=SZ[n]}}up()}).observe({type:'resource',buffered:true})}catch(e){got=all}
-window.LDR={p(e,n,d,t){if(e<ex)return;ex=e;nx=n;du=d;if(t&&t!=last){last=t;lt.textContent=t}up()},t:()=>performance.now()|0,
+window.LDR={p(e,n,d,t){if(e<ex)return;ex=e;nx=n;du=d;if(t&&t!=last){last=t;lt.textContent=t}up()},t:()=>performance.now()|0,q:()=>post({k:'dbg'}),
 done(){if(done_)return;done_=1;lt.textContent='';el.style.pointerEvents='none';el.classList.add('fin');document.body.classList.add('rv');const f=()=>{im.style.display=bgOk?'none':'';el.style.background='none';if(!bgOk)el.classList.add('out');post({k:'fin'})};requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(end,9000)}};
 }
 LOADR();
