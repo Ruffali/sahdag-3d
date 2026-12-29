@@ -24,6 +24,8 @@ const rbox=(w,h,d,p=4,n=6)=>{const g=new T.BoxGeometry(2,2,2,n,n,n),a=g.attribut
 const LZ=[],WANT=new Set(),TXL={load(u,fn,_,er){const t=new T.Texture();t.flipY=false;const g=()=>fetch(u).then(r=>r.ok?r.blob():Promise.reject(u)).then(b=>createImageBitmap(b,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(b=>{t.image=b;t.needsUpdate=true;t.ok=1;fn&&fn(t)}).catch(()=>{t.ok=-1;er&&er()});
 const m=/^ppl\/(.*?)(_[nh])?\.jpg/.exec(u);if(m&&!WANT.has(m[1]))LZ.push([m[1],g]);else g();return t}},want=n=>{if(WANT.has(n))return;WANT.add(n);for(const q of LZ)if(q[0]==n)q[1]()};
 const ren=new T.WebGLRenderer({canvas:M0.cv,antialias:false,powerPreference:'high-performance',stencil:false});
+// zəif videokart: qaraj yüngül başlayır, güclüdə tam keyfiyyətlə
+const WK_=(()=>{try{const g=ren.getContext(),e=g.getExtension('WEBGL_debug_renderer_info'),r=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));return/Intel|UHD|Mali|Adreno|PowerVR|Radeon HD|Basic Render|SwiftShader|GeForce (GT |[2-8]\d\d|MX1)/i.test(r)&&!/Arc/.test(r)?1:0}catch(e){return 0}})();
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.NoToneMapping;ren.debug.checkShaderErrors=false;
 const FXP={lod:1};let scene=new T.Scene();const cam=new T.PerspectiveCamera(32,1,.1,17000);
 // Real insan və heyvanlar: skelet matrisləri toxumada saxlanır, hamısı bir neçə çağırışla çəkilir.
@@ -827,7 +829,7 @@ scene.userData.lg=sg(t,1.45,1.81,3.95,2.45,RD_-.07,1.9);
 // yazının ölçüsü: x 82..., y 17.8 başlanğıcı loqo faylındakı koordinatlardır
 scene.userData.wd=sg(mk(LG.w,[82+97.5,17.8+22],5.6,1280,400,['#3a5cff','#ffffff'],1),2.5,.78,0,DH+.62,RD_-.06,1.7)}
 // ---- işıqlar ----
-const key=new T.SpotLight(0xfff1e0,84,14,.50,.7,1.6);key.position.set(-2.3,4.3,-3.4);key.target.position.set(0,.8,0);key.castShadow=true;key.shadow.mapSize.setScalar(coarse?1024:2048);key.shadow.camera.near=2;key.shadow.camera.far=9;key.shadow.bias=-.0006;key.shadow.normalBias=.012;key.shadow.radius=4;
+const key=new T.SpotLight(0xfff1e0,84,14,.50,.7,1.6);key.position.set(-2.3,4.3,-3.4);key.target.position.set(0,.8,0);key.castShadow=true;key.shadow.mapSize.setScalar(coarse||WK_?1024:2048);key.shadow.camera.near=2;key.shadow.camera.far=9;key.shadow.bias=-.0006;key.shadow.normalBias=.012;key.shadow.radius=4;
 const fill=new T.SpotLight(0xcfdcff,46,12,.6,.9,1.6);fill.position.set(3.2,2.6,-3.6);fill.target.position.set(0,1,0);
 const rb=new T.SpotLight(LC.b,82,11,.7,.8,1.6);rb.position.set(3.4,2.6,2.6);rb.target.position.set(0,1,0);const rr=new T.SpotLight(LC.r,56,11,.7,.8,1.6);rr.position.set(-3.4,2.4,2.4);rr.target.position.set(0,1,0);
 const day=new T.SpotLight(0xffd9a8,0,30,.5,.7,1.1);day.position.set(-1.2,5.4,14);day.target.position.set(0,.6,0);const hem=new T.HemisphereLight(0xc3cdf2,0x6a6478,.7);
@@ -853,9 +855,9 @@ function hoopAt(u,hg){const g=HGK[HP.k];if(g&&LB.w>.5){const sc=HR.A.kid?HR.A.s:
 // ---- kamera ----
 // [hədəf hündürlüyü (boya görə), yan, məsafə, kamera hündürlüyü, xizəkçinin dönməsi]
 const SH={all:[.50,0,4.6,.62,.42],f:[.915,0,1.42,.95,.22],hat:[.95,0,1.6,1.0,.36],jk:[.72,0,2.25,.82,.38],pt:[.3,0,2.4,.52,.35],gl:[.6,.06,1.75,.75,.3],bag:[.72,0,2.3,.9,2.55],bt:[.07,-.1,1.5,.36,.7],wx:[.86,0,5.0,.58,.30,46],gear:[.5,.24,3.05,.55,.15],l10:[.40,0,3.7,.26,.62]};
-const CM={f:'all',y:.9,x:0,d:7.5,h:1.4,yaw:1.6,oy:0,vy:0,z:1,p:null,go:0},ins={l:0,r:0,t:0,b:0};let W=M0.w,H=M0.h,DPR=M0.d,q_=1,vis=1,mT=0;Object.assign(ins,M0.ins||{});
+const CM={f:'all',y:.9,x:0,d:7.5,h:1.4,yaw:1.6,oy:0,vy:0,z:1,p:null,go:0},ins={l:0,r:0,t:0,b:0};let W=M0.w,H=M0.h,DPR=M0.d,q_=1,vis=1,mT=0;q_=M0.gq?Math.min(1,M0.gq*1.15):(WK_&&!coarse?.8:1);Object.assign(ins,M0.ins||{});
 // ---- son görüntü: parıltı, rəng, vinyet ----
-const rtO=(s)=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:s,depthBuffer:!!s}),MN=rtO(coarse?2:4),BL=[0,1,2,3].map(()=>[rtO(0),rtO(0)]);for(const b of BL.flat())b.depthBuffer=false;
+const rtO=(s)=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:s,depthBuffer:!!s}),MN=rtO(coarse||WK_?2:4),BL=[0,1,2,3].map(()=>[rtO(0),rtO(0)]);for(const b of BL.flat())b.depthBuffer=false;
 const fs=new T.Scene(),fc=new T.OrthographicCamera(-1,1,1,-1,0,1),fq=new T.Mesh(new T.PlaneGeometry(2,2));fq.frustumCulled=false;fs.add(fq);const FU={t:{value:null},p:{value:new T.Vector2()},b0:{value:BL[0][0].texture},b1:{value:BL[1][0].texture},b2:{value:BL[2][0].texture},b3:{value:BL[3][0].texture},tm:{value:0},wh:{value:0},asp:{value:1},ex:{value:1},ca:{value:0},bk:{value:1},vg:{value:1}},fm=f=>new T.ShaderMaterial({uniforms:FU,depthTest:false,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t,b0,b1,b2,b3;uniform vec2 p;uniform float tm,wh,asp,ex,ca,bk,vg;\n'+f});
 const mBr=fm('void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec3 q=min(texture2D(t,u+p*(vec2(i&1,i>>1)*2.-1.)).rgb,vec3(14.));float l=max(q.r,max(q.g,q.b));c+=q*smoothstep(1.7+3.4*(1.-bk),3.8+5.*(1.-bk),l);}gl_FragColor=vec4(c*.25,1.);}'),
 mBl=fm('void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+p*1.385).rgb+texture2D(t,u-p*1.385).rgb)*.316;c+=(texture2D(t,u+p*3.231).rgb+texture2D(t,u-p*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}'),
@@ -990,10 +992,10 @@ shM.opacity=.62*(1-o)*(1-C.n*.35)*ss(.02,.12,C.D.y)}}})();
 const TV={t:9,d:2.2,out:0,y0:0,sp:0},KI={c:key.color.clone(),p:key.position.clone()},FI_={c:fill.color.clone(),p:fill.position.clone()},HI={a:hem.color.clone(),b:hem.groundColor.clone()},DC=day.color.clone(),WGS={gun:'gog',sax:'blow',qar:'slv',cov:'zip',kul:'zip',dum:'gog',yag:'zip',yas:'slv',dol:'rub',tuf:'zip',dey:'hip'};let WG=2;
 const tcol=(c,a)=>{const m=Math.max(...a,1e-4);c.setRGB(a[0]/m,a[1]/m,a[2]/m);return m};
 // ---- kadr ----
-let last=0,fr=0,ac=0,sl=0,stT=0;const cp=V3(),ct=V3();
-function frame(ms){if(!vis)return;requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;const t=ms/1000;fr++;stT+=dt;
+const RL_={n:0,c:1,u:0,g:0};let last=0,fr=0,ac=0,sl=0,stT=0;const cp=V3(),ct=V3();
+function frame(ms){if(!vis)return;requestAnimationFrame(frame);const rw=Math.min(.3,(ms-last)/1000||.016),dt=Math.min(.05,rw);last=ms;const t=ms/1000;fr++;stT+=dt;
 // keyfiyyət kompüterin gücünə uyğunlaşır
-if(fr>40&&!CM.go){ac+=dt;if(++sl>=30){const f=ac/sl;if(f>1/27&&q_>.6){q_=Math.max(.6,q_*.86);size()}ac=sl=0}}
+if(fr>6){ac+=rw;if(++sl>=(fr<60?8:24)){const f=ac/sl;const fl_=RL_.n?.56:.68;if(f>1/29&&q_>fl_){if(RL_.u)RL_.c=q_*.9;q_=Math.max(fl_,q_*(f>1/21?.78:.88));size();post({k:'q',v:q_})}else if(f>1/29&&!RL_.n)RL_.n=1;else if(f<1/52&&fr>90&&++RL_.g>4&&q_<RL_.c){RL_.g=0;RL_.u=1;q_=Math.min(RL_.c,q_*1.14);size();post({k:'q',v:q_})}ac=sl=0}}
 if(TV.t<TV.d)TV.t+=dt;const tu=Math.min(1,TV.t/TV.d),kO=TV.out?ss(.10,.92,tu):1-ss(.06,.90,tu),kC=TV.out?ss(.18,1,tu):1-ss(.02,.86,tu),mv=tu<1,wO=WXO.ok,wC=WXO.C,oc=wO?ss(.45,.95,wC.cv):0;let zr=OZ*kO;const zc=OZ*kC;
 if(TV.out)DO.to=1;DO.v+=(DO.to-DO.v)*(1-Math.exp(-dt*(CM.go||TV.out?4.5:1.5)));const o=DO.v,op=o*(DH-.02),hh=DH-op;door.visible=doorB.visible=hh>.02;door.scale.y=Math.max(.001,hh/DH);door.position.y=op+hh/2;doorT.repeat.set(1,12*hh/DH);doorT.offset.y=0;doorB.position.y=op;const li=ss(.03,.9,o);if(wO&&o>.02)WXO.tick(dt,t,kO);const sv=wO?(1-oc)*(1-wC.n):1,dl=wO?.10+.9*(oc*(1-wC.n)*(1-wC.dk*.6)*.45+sv)+wC.fl*1.6:1;day.intensity=li*52*dl*(1-kO);if(wO)tcol(day.color,[0,1,2].map(i=>wC.s[i]*(1-oc)*.7+wC.a[i]+.25*oc*(1-wC.n)));shU.k.value=li*.05*sv;shU.t.value=t;OUT.visible=o>.02&&!wO;WXO.g.visible=wO&&o>.02;const wi=1-ss(0,.42,kO),wo=ss(.5,.95,kO),oS=kO>.46;scene.environment=oS&&WXO.env?WXO.env:o>.45&&sv>.4?envB:envA;
 if(oS){const m=tcol(hem.color,wC.a.map((v,i)=>v*(1-oc)+[.64,.70,.78][i]*(1-wC.dk*.6)*oc*(1-wC.n*.94)+wC.fl*.7));hem.groundColor.copy(hem.color).multiplyScalar(.8);hem.intensity=m*1.15+.05;const ms=tcol(key.color,wC.s);key.position.copy(wC.D).multiplyScalar(14);key.position.z+=zr;key.position.y+=.6;key.target.position.set(0,.8,zr);key.distance=0;key.decay=0;key.angle=.14;key.shadow.camera.far=24;key.intensity=ms*3.1*(1-oc)*wo+wC.fl*2.4;fill.position.set(FI_.p.x*.8,1.9,zc-4.2);fill.target.position.set(0,1.1,zr);fill.intensity=(11+11*wC.n+5*oc)*wo;fill.color.setRGB(1,.86,.70)}
@@ -1015,7 +1017,7 @@ flash.intensity*=Math.exp(-dt*7);ringU.f.value*=Math.exp(-dt*4);ringU.t.value=t;
 {const f=(Math.sin(t*.7)>.985||Math.sin(t*1.9+2)>.997)?.35+.65*Math.abs(Math.sin(t*46)):1;scene.userData.lg.material.color.setScalar(1.9*f)}
 // havada toz və qapıdan gələn qar
 if(kO<.4&&Math.random()<dt*9)emit(rnd(-2.4,2.4),rnd(.3,3),rnd(-2.2,3),rnd(-.05,.05),rnd(-.04,.05),rnd(-.05,.05),rnd(3,6),rnd(.006,.013),.4,0,0);if(o>.08&&kO<.4&&Math.random()<dt*60*o*(wO?Math.min(1,wC.sn+wC.ve*.6)*oc:0))emit(rnd(-DW,DW),rnd(.1,o*DH),RD_+rnd(-.1,2),rnd(-.25,.25),rnd(-.35,-.1),-rnd(.3,1.5),rnd(1.6,3.4),rnd(.012,.032),.85,-.05,0);
-parts(dt);if(cp.z<RD_-.3)reflect();ren.setRenderTarget(MN);ren.clear();ren.render(scene,cam);
+parts(dt);if(cp.z<RD_-.3&&!(RL_.n&&fr&1))reflect();if(fr%30==0&&globalThis.GDB)post({k:'dbg',q:q_,fr,t:ms,n:RL_.n});ren.setRenderTarget(MN);ren.clear();ren.render(scene,cam);
 {const w=MN.width,h=MN.height;pass(mBr,MN,BL[0][0],.75/w,.75/h);for(let i=0;i<4;i++){const b=BL[i],a=b[0].width,c=b[0].height;if(i)pass(mBl,BL[i-1][0],b[0],1/BL[i-1][0].width,0);pass(mBl,b[0],b[1],1/a,0);pass(mBl,b[1],b[0],0,1/c)}FU.tm.value=t;pass(mOut,MN,null,0,0)}
 if(FREE)HUM.SP.tick();if(fr==3){post({k:'ready'});HUM.SP.done();}
 if(FREE&&!TV.ld&&performance.now()-FREE>600&&!HUM.SP.w&&!HUM.SP.bz){if(!WXO.ok){TV.ld=1;setTimeout(()=>WXO.load().then(()=>post({k:'wxok'})).catch(e=>post({k:'log',e:'hava: '+(e&&e.stack||e)})).then(()=>HUM.SP.mk('')).catch(()=>0),60)}}
