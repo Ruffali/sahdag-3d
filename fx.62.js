@@ -1,7 +1,7 @@
 ;
 //@@
 const NLM=coarse?6:14;
-const LSH=(()=>{const mk=(sz,n,f)=>{const l=new T.SpotLight(0xffffff,1,f,1),s=l.shadow;l.castShadow=true;s.mapSize.setScalar(sz);s.camera.near=n;s.bias=0;s.radius=1;return l},Z=coarse?512:1024,S=[mk(Z,.55,46),mk(Z,.55,46),mk(Z,.38,70)],sl=[{l:null,k:0},{l:null,k:0}],F=new T.Vector3(),D_=new T.Vector3(),A={S,sl,on:1,n:0};let lt=0,act=0;
+const LSH=(()=>{const mk=(sz,n,f)=>{const l=new T.SpotLight(0xffffff,1,f,1),s=l.shadow;l.castShadow=true;s.mapSize.setScalar(sz);s.camera.near=n;s.bias=0;s.radius=1;return l},Z=LM_?512:1024,S=[mk(Z,.55,46),mk(Z,.55,46),mk(Z,.38,70)],sl=[{l:null,k:0},{l:null,k:0}],F=new T.Vector3(),D_=new T.Vector3(),A={S,sl,on:1,n:0};let lt=0,act=0;
 const same=(a,b)=>a===b||a&&b&&Math.abs(a.x-b.x)+Math.abs(a.y-b.y)+Math.abs(a.z-b.z)<1.6;
 // oyunçudakı işıqlanma
 const irr=l=>{const x=l.x-F.x,y=l.y-F.y,z=l.z-F.z,d2=x*x+y*y+z*z;let c=1;if(l.d){const d=Math.sqrt(d2)||1;c=ss(-.1,.75,(-x*l.d[0]-y*l.d[1]-z*l.d[2])/d)+.03}return l.I*.052*c/(l.d?d2*.5+110:d2+9)};
