@@ -201,9 +201,14 @@ ren.toneMapping=T.ACESFilmicToneMapping;
 const BR=(()=>{const R={on:0,u:0,b:42,sk:0,cw:0,n:0},rb=ren.renderBufferDirect,gl=ren.getContext(),X=gl.getExtension('KHR_parallel_shader_compile'),gp=gl.getProgramParameter.bind(gl),SK={br:1};
 gl.getProgramParameter=(p,n)=>{if(R.on&&X&&n===gl.ACTIVE_UNIFORMS&&!gp(p,X.COMPLETION_STATUS_KHR))throw SK;return gp(p,n)};
 ren.debug.checkShaderErrors=false;
-ren.renderBufferDirect=function(a,b,c,d,e,f){if(!R.on)return rb.call(this,a,b,c,d,e,f);if(R.u>R.b){R.sk++;return}const t=performance.now();try{rb.call(this,a,b,c,d,e,f)}catch(x){if(x!==SK)throw x;R.sk++;R.cw++}const q=performance.now()-t;if(q>.6)R.u+=q};
+{const v=gl.getExtension('WEBGL_provoking_vertex');v&&v.provokingVertexWEBGL(v.FIRST_VERTEX_CONVENTION_WEBGL)}
+const SN=new Set();
+// R.sn: əsas səhnədə artıq bir dəfə çəkilmiş hissələr hazırlıq vaxtı təkrar çəkilmir. İlk çəkiliş videokartda bitənə qədər gözlənilir ki, vaxt düz sayılsın
+ren.renderBufferDirect=function(a,b,c,d,e,f){if(!R.on)return rb.call(this,a,b,c,d,e,f);const rt=ren.getRenderTarget(),ky=d.id+'|'+c.id+'|'+(rt?rt.texture.id||rt.texture[0]&&rt.texture[0].id:0),mk='m'+d.id+'|'+(rt?1:0)+(c.isInstancedBufferGeometry||e&&e.isInstancedMesh?'i':'')+(e&&e.isSkinnedMesh?'s':'');if(R.sn&&b===scene&&SN.has(ky))return;const sn=SN.has(mk);if(R.u>R.b){R.sk++;return}const c0=R.cw,t=performance.now();try{rb.call(this,a,b,c,d,e,f)}catch(x){if(x!==SK)throw x;R.sk++;R.cw++}if(R.cw==c0){SN.add(ky);if(!sn){gl.getError();SN.add(mk)}}const q=performance.now()-t;if(q>.6)R.u+=q};
 R.off=f=>{const o=R.on;R.on=0;try{return f()}finally{R.on=o}};
-R.run=async(fn,mx=25000,st)=>{const t=performance.now();for(let i=0;performance.now()-t<mx&&!(st&&st());i++){R.on=1;R.sk=R.cw=0;R.u=0;try{fn()}finally{R.on=0}R.n++;if(!R.sk)return i;if(R.sk==R.cw)await YLD_.s(30);else await YLD_.p()}return -1};
+// videokart verilən işi bitirsin, sonra film bir-iki kadr göstərsin
+const flm=()=>window.GAR&&GAR.flm&&GAR.flm.v;R.air=async(k=1)=>{const s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();const t=performance.now();if(s){while(performance.now()-t<4000){await YLD_.s(5);if(gl.getSyncParameter(s,gl.SYNC_STATUS)==gl.SIGNALED)break}gl.deleteSync(s)}const d=performance.now()-t;R.gp=(R.gp||0)+d;if(flm()&&!GAR.flm.st)await YLD_.s(Math.min(120,24+d*.5)*k);else await YLD_.s(4)};
+R.run=async(fn,mx=25000,st,sn=0)=>{const t=performance.now(),b0=R.b;for(let i=0;performance.now()-t<mx&&!(st&&st());i++){if(R.hvy&&flm()&&!GAR.flm.st)await GAR.flm.still();R.b=!flm()?b0:GAR.flm.st?110:16;R.on=1;R.sn=sn;R.sk=R.cw=0;R.u=0;try{fn()}finally{R.on=0;R.b=b0;R.sn=0}R.n++;if(!R.sk){if(!sn){await R.air();return i}sn=0}if(R.sk&&R.sk==R.cw)await YLD_.s(40);await R.air()}return -1};
 R.lz=f=>{R.on=1;R.sk=R.cw=R.u=0;const b=R.b;R.b=24;try{f()}finally{R.on=0;R.b=b}};
 return R})(),BRW=fn=>BR.run(fn);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.4,42000);
@@ -223,6 +228,8 @@ scene.add(hemi);
 scene.fog=new T.FogExp2(0xffffff,.00005);
 const NT=(()=>{const n=256,a=new Uint8Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let v=0,am=.5;for(let o=0,c=16;o<5;o++,c*=2){if(c>n)break;const u=x/n*c,w=y/n*c,i=Math.floor(u),k=Math.floor(w);let f=u-i,g=w-k;f=f*f*(3-2*f);g=g*g*(3-2*g);const h=(p,q)=>hash(p%c+o*999,q%c+o*77);v+=am*lerp(lerp(h(i,k),h(i+1,k),f),lerp(h(i,k+1),h(i+1,k+1),f),g);am*=.5}a[y*n+x]=v*255}
 const t=new T.DataTexture(a,n,n,T.RedFormat,T.UnsignedByteType);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
+
+//@@
 const NN=(()=>{const n=256,s=NT.image.data,a=new Uint8Array(n*n*4),g=(x,y)=>s[((y+n)%n)*n+(x+n)%n];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const o=(y*n+x)*4;a[o]=clamp(128+(g(x+1,y)-g(x-1,y))*2.2,0,255);a[o+1]=clamp(128+(g(x,y+1)-g(x,y-1))*2.2,0,255);a[o+2]=g(x,y);a[o+3]=g(n-1-y+97,x+41)}
 const t=new T.DataTexture(a,n,n,T.RGBAFormat,T.UnsignedByteType);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t})();
 const NOISE=`uniform sampler2D nt;float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -232,8 +239,6 @@ float cden(sampler2D n,vec2 xz,float hf,float cov,float tt,float m,float ld){vec
 float b=textureLod(n,q,ld).r*.8+textureLod(n,q*3.3+vec2(.37,.11)-tt*.05,ld+1.7).r*.2;
 float th=.725+.075*(1.-cov)-.45*cov-(m-.5)*mix(.62,.3,cov);return smoothstep(.02,.13,b-th);}
 `;
-
-//@@
 const CDS=(()=>{const lv=[NT.image.data];for(let n=128,s=NT.image.data;n>=4;n>>=1){const a=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const m=n*2;a[y*n+x]=(s[2*y*m+2*x]+s[2*y*m+2*x+1]+s[(2*y+1)*m+2*x]+s[(2*y+1)*m+2*x+1])/4}lv.push(a);s=a}
 return(l,u,v)=>{const a=lv[l],n=256>>l;u=(u-Math.floor(u))*n-.5;v=(v-Math.floor(v))*n-.5;const x=Math.floor(u),y=Math.floor(v),f=u-x,g=v-y,q=(i,j)=>a[((j+n)%n)*n+(i+n)%n];return((q(x,y)*(1-f)+q(x+1,y)*f)*(1-g)+(q(x,y+1)*(1-f)+q(x+1,y+1)*f)*g)/255}})();
 const skyU={fk:{value:new T.Vector4(.6,.72,1,0)},top:{value:new T.Color()},hor:{value:new T.Color()},sd:{value:new T.Vector3()},sc:{value:new T.Color()},cl:{value:0},t:{value:0},nt:{value:NT},ma:{value:null},mb:{value:null},ha:{value:null},hb:{value:null},mk:{value:1},wa:{value:new T.Vector2()},wb:{value:new T.Vector2()},ng:{value:0},fl:{value:new T.Vector4(0,1,0,0)}};
@@ -257,6 +262,8 @@ gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`}));
+
+//@@
 sky.frustumCulled=false;
 sky.renderOrder=20;
 scene.add(sky);

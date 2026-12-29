@@ -21,3 +21,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+----------------------------------------------------------------------
+Intro film (film/film.mp4, film/*.webp)
+Real ski footage, edited and colour graded:
+- Pexels (Pexels License), videos 6286880, 6286883, 15434857, 31934984, 38603027, 39012345, 41386877
+- Pixabay (Pixabay Content License), videos 2497, 61568, 186843, 378117
+The footage was not filmed at Shahdag. The people shown do not endorse this game.
+One shot is rendered by the game itself.
