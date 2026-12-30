@@ -214,7 +214,7 @@ api._=()=>({o1,r1,rt,fin,hA});
 // səviyyələr: [təsvir ölçüsü, 0, son emal, lampa sayı, ekranın tam nöqtə sıxlığı, çıxış ölçüsü, qar dənəsinin payı]
 const TR_=[[9,0,2,14,1,1,1],[1.1,0,2,14,1,1,1],[.95,0,2,12,1,1,1],[.87,0,2,10,1,1,.9],[.82,0,1,8,0,1,.8],[.77,0,1,6,0,1,.7],[.72,0,1,5,0,1,.6],[.68,0,0,4,0,1,.5],[.64,0,0,3,0,1,.4],[.61,0,0,2,0,1,.3],[.58,0,0,2,0,1,.25],[.55,0,0,1,0,1,.2],[.42,0,0,1,0,.85,.15]],TM_=TR_.length-1;
 // auto: kadr LM ms-dən uzun çəkəndə enir, ehtiyat olanda qalxır. Oyunçunun əl ilə seçdiyi səviyyə dəyişmir
-const GFX={auto:[0,TM_],high:[0,0],mid:[3,3],low:[7,7]},LM=36;let gfx='auto';const QK='sahdag3dq64',gl=ren.getContext(),X=api.ok&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
+const GFX={auto:[window.PHL?window.PHS?6:8:0,TM_],high:[0,0],mid:[3,3],low:[7,7]},LM=36;let gfx='auto';const QK='sahdag3dq64',gl=ren.getContext(),X=api.ok&&gl.getExtension('EXT_disjoint_timer_query_webgl2');
 const PR0=ren.getPixelRatio();let tr=0,cl=0,gt=0,av=1/60,jv=6,hot=0,cool=0,bad=-1,badc=9,bk=45,hold=0,young=30,qy=[],qn=0;
 const sav=()=>{if(gfx=='auto')try{localStorage.setItem(QK,JSON.stringify({t:tr,c:cl,r:PWR.r.slice(0,60)}))}catch(e){}};
 const setC=n=>{cl=clamp(n,0,2);api.crw=[1,.6,.35][cl];api.tny=[1,1.8,3][cl]*(tr>8?1.6:1);api.shn=cl+1;hold=1.2;hot=cool=0;sav()};
