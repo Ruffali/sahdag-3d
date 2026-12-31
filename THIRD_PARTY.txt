@@ -26,3 +26,8 @@ SOFTWARE.
 ----------------------------------------------------------------------
 Intro film (film/film.mp4, film/*.webp)
 Made entirely from this game's own frames. No third-party footage.
+
+----------------------------------------------------------------------
+Motion clips (rc/mo.bin): retargeted from Microsoft Rocketbox animations, MIT License (above)
+Race commentary (rc/an.bin): generated speech written for this game; it does not quote or imitate any real person.
+Athlete names are used only to identify them; no endorsement by the athletes, federations or the IOC is implied.
